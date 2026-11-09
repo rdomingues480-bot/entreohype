@@ -5,8 +5,10 @@ Para o veículo **Entre o Hype e a Crítica** (entretenimento e cultura pop). A 
 ## Visual
 - Paleta da marca em duplas: laranja #FF5C01 + amarelo #EEDE33, e magenta #EE30D0 + turquesa #40E1D1.
 - Estilo editorial pop, fundo branco, cores da marca em destaques.
-- Logo: as 4 versões enviadas (laranja/amarelo, amarelo/laranja, magenta/turquesa, turquesa/magenta) usadas no topo, login e como marca d'água nos posts gerados. Títulos em Shrikhand (fonte da logo); texto corrido numa fonte limpa de apoio.
-- Posts gerados seguem as mesmas duplas de cor e a Shrikhand.
+- Cor oficial: laranja #FF5C01 + amarelo #EEDE33 (logo laranja no topo e login, botões principais).
+- Secundária: magenta #EE30D0 + turquesa #40E1D1 para a editoria de música e afins (selos, filtros e posts dessa editoria).
+- Títulos em Shrikhand (fonte da logo); texto corrido numa fonte limpa de apoio.
+- Estúdio: marca d'água da logo opcional (liga/desliga por post) e alguns modelos de direção de arte sugeridos para você testar e escolher.
 
 Painel privado (só você, com login) que monitora notícias de cinema/música/moda e posts de criadores no Instagram, aprende os formatos deles e sugere ideias e gera posts prontos.
 

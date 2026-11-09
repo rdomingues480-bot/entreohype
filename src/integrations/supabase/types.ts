@@ -14,7 +14,110 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      articles: {
+        Row: {
+          author: string | null
+          created_at: string
+          id: string
+          image_url: string | null
+          published_at: string
+          source_id: string
+          summary: string | null
+          title: string
+          url: string
+        }
+        Insert: {
+          author?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          published_at: string
+          source_id: string
+          summary?: string | null
+          title: string
+          url: string
+        }
+        Update: {
+          author?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          published_at?: string
+          source_id?: string
+          summary?: string | null
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articles_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_runs: {
+        Row: {
+          job: string
+          last_result: Json | null
+          last_run_at: string | null
+          locked_until: string | null
+          paused_reason: string | null
+        }
+        Insert: {
+          job: string
+          last_result?: Json | null
+          last_run_at?: string | null
+          locked_until?: string | null
+          paused_reason?: string | null
+        }
+        Update: {
+          job?: string
+          last_result?: Json | null
+          last_run_at?: string | null
+          locked_until?: string | null
+          paused_reason?: string | null
+        }
+        Relationships: []
+      }
+      sources: {
+        Row: {
+          active: boolean
+          created_at: string
+          editoria: string
+          feed_url: string
+          id: string
+          last_error: string | null
+          last_fetched_at: string | null
+          name: string
+          slug: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          editoria?: string
+          feed_url: string
+          id?: string
+          last_error?: string | null
+          last_fetched_at?: string | null
+          name: string
+          slug: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          editoria?: string
+          feed_url?: string
+          id?: string
+          last_error?: string | null
+          last_fetched_at?: string | null
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

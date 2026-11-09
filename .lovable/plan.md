@@ -8,12 +8,13 @@ Painel privado (só você, com login) que monitora notícias de cinema/música/m
 3. **Criadores** — lista dos criadores e perfis grandes (Instagram). Cada post coletado é analisado pela IA e guardado com: formato (reels, carrossel, foto), estrutura/roteiro (gancho, desenvolvimento, CTA), estilo de edição e assunto. Atualiza a cada 30 min.
 4. **Biblioteca de formatos** — padrões aprendidos (ex.: "ranking em 5 cortes rápidos", "reação + contexto") com exemplos.
 5. **Ideias** — a IA cruza as notícias recentes com os formatos aprendidos e sugere ideias com roteiro, estrutura e formato prontos. Regra fixa: nunca copiar o mesmo vídeo/formato de um conteúdo que acabou de sair sobre o mesmo assunto — só reaproveitar a estrutura em assuntos posteriores. Botão "Adicionar à agenda" (Google Agenda opcional).
-6. **Estúdio de posts** — gera post estático ou carrossel (até 10 slides) com texto + imagens: foto da notícia ou imagem criada por IA. Calendário semanal para planejar as postagens e baixar as imagens.
+6. **Estúdio de posts** — gera post estático ou carrossel (até 10 slides). Prioridade nas imagens: (1) busca automática de fotos oficiais dos personagens, filmes, séries e pessoas citados (pôsteres, cenas e fotos de elenco via TMDB, mais busca de imagens na web); (2) foto da própria notícia; (3) imagem criada por IA só como último recurso. Você escolhe as fotos numa galeria antes de gerar. Calendário semanal para planejar as postagens e baixar as imagens.
 
 ## Serviços necessários
 - **Lovable Cloud** — login, banco de dados, rotinas a cada 30 min.
 - **Lovable AI** — análise dos posts, ideias, textos e imagens.
-- **Apify** (conector) — coleta de posts do Instagram (tem custo próprio na Apify).
+- **Instagram** — coleta via Apify (conector, custo próprio) OU via API oficial do Instagram (gratuita; exige sua conta profissional ligada a uma Página do Facebook e só lê contas profissionais). Fallback manual: colar o link do post para análise.
+- **TMDB** (chave gratuita) — fotos de filmes, séries e pessoas.
 - **Firecrawl** (conector) — leitura das notícias dos sites quando o RSS não bastar.
 - **Google Agenda** (opcional, depois).
 

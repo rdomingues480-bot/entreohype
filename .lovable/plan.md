@@ -19,15 +19,16 @@ Painel privado (só você, com login) que monitora notícias de cinema/música/m
 ## Serviços necessários
 - **Lovable Cloud** — login, banco de dados, rotinas a cada 30 min.
 - **Lovable AI** — análise dos posts, ideias, textos e imagens.
-- **Instagram** — coleta via Apify (conector, custo próprio) OU via API oficial do Instagram (gratuita; exige sua conta profissional ligada a uma Página do Facebook e só lê contas profissionais). Fallback manual: colar o link do post para análise.
+- **Instagram (sem Apify, só opções gratuitas)** — (1) API oficial do Instagram (Business Discovery, gratuita; exige sua conta profissional ligada a uma Página do Facebook; lê contas profissionais públicas); (2) entrada de dados externa: um endereço seguro (com chave secreta) que recebe posts coletados por Scrapy, webscraper.io ou similares operados por fora (ex.: pelo Claude), em JSON/CSV; (3) colar link do post manualmente.
 - **TMDB** (chave gratuita) — fotos de filmes, séries e pessoas.
 - **Firecrawl** (conector) — leitura das notícias dos sites quando o RSS não bastar.
 - **X (Twitter)** (conector) — busca de posts e imagens públicas sobre os assuntos (o plano gratuito do X tem limite baixo de leituras).
-- Observação: Scrapy, webscraper.io e similares rodam fora do site (no seu computador ou em servidor próprio); o site não consegue executá-los. Posso aceitar importação dos resultados deles (CSV/JSON) se você quiser usá-los.
+- Raspadores externos (Scrapy, webscraper.io etc.) enviam dados para a entrada segura do site; também servem para notícias e imagens. Tela de importação manual de CSV/JSON incluída.
 - **Google Agenda** (opcional, depois).
 
 ## Detalhes técnicos
 - Tabelas: sources, articles (url única, published_at), creators, creator_posts (análise IA em jsonb), format_patterns, ideas, generated_posts, scheduled_posts, job_runs (trava e pausa).
+- Rota `/api/public/ingest` com chave secreta (cabeçalho) e validação de esquema para posts/notícias/imagens externos; deduplicação por URL.
 - pg_cron → rotas `/api/public/cron/*` com segredo; lotes limitados, trava única, pausa em 402/403 do provedor.
 - Notícias via RSS primeiro, Firecrawl como fallback.
 - Imagens IA com o modelo padrão; carrossel renderizado no navegador e exportado como PNG.

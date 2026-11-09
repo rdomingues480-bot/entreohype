@@ -1,4 +1,10 @@
-# Central de Conteúdo Pop — Plano
+# Entre o Hype e a Crítica — Central de Conteúdo
+
+Para o veículo **Entre o Hype e a Crítica** (entretenimento e cultura pop). A assistente de IA se chama **Love**.
+
+## Visual
+- Paleta da marca em duplas: laranja #FF5C01 + amarelo #EEDE33, e magenta #EE30D0 + turquesa #40E1D1.
+- Estilo editorial pop, fundo escuro, logo/nome do veículo no topo.
 
 Painel privado (só você, com login) que monitora notícias de cinema/música/moda e posts de criadores no Instagram, aprende os formatos deles e sugere ideias e gera posts prontos.
 
@@ -16,6 +22,8 @@ Painel privado (só você, com login) que monitora notícias de cinema/música/m
 - **Instagram** — coleta via Apify (conector, custo próprio) OU via API oficial do Instagram (gratuita; exige sua conta profissional ligada a uma Página do Facebook e só lê contas profissionais). Fallback manual: colar o link do post para análise.
 - **TMDB** (chave gratuita) — fotos de filmes, séries e pessoas.
 - **Firecrawl** (conector) — leitura das notícias dos sites quando o RSS não bastar.
+- **X (Twitter)** (conector) — busca de posts e imagens públicas sobre os assuntos (o plano gratuito do X tem limite baixo de leituras).
+- Observação: Scrapy, webscraper.io e similares rodam fora do site (no seu computador ou em servidor próprio); o site não consegue executá-los. Posso aceitar importação dos resultados deles (CSV/JSON) se você quiser usá-los.
 - **Google Agenda** (opcional, depois).
 
 ## Detalhes técnicos
@@ -23,7 +31,7 @@ Painel privado (só você, com login) que monitora notícias de cinema/música/m
 - pg_cron → rotas `/api/public/cron/*` com segredo; lotes limitados, trava única, pausa em 402/403 do provedor.
 - Notícias via RSS primeiro, Firecrawl como fallback.
 - Imagens IA com o modelo padrão; carrossel renderizado no navegador e exportado como PNG.
-- Design editorial escuro (estilo revista pop), sem visual genérico.
+- Tokens oklch derivados da paleta da marca; IA "Love" nomeada em toda a interface.
 
 ## Ordem de entrega
 1. Login + Newsletter automática.

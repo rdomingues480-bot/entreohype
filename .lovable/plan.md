@@ -4,7 +4,7 @@ Para o veículo **Entre o Hype e a Crítica** (entretenimento e cultura pop). A 
 
 ## Visual
 - Paleta da marca em duplas: laranja #FF5C01 + amarelo #EEDE33, e magenta #EE30D0 + turquesa #40E1D1.
-- Estilo editorial pop, fundo escuro, logo/nome do veículo no topo.
+- Estilo editorial pop, fundo branco, cores da marca em destaques; logo/nome do veículo no topo.
 
 Painel privado (só você, com login) que monitora notícias de cinema/música/moda e posts de criadores no Instagram, aprende os formatos deles e sugere ideias e gera posts prontos.
 
@@ -13,7 +13,8 @@ Painel privado (só você, com login) que monitora notícias de cinema/música/m
 2. **Newsletter** — feed de notícias de Omelete, Variety, Deadline, THR, EW, Billboard, Rolling Stone e Vogue, agrupado por dia e ordenado por horário de publicação. Filtro por site e busca. Atualiza sozinho a cada 30 min.
 3. **Criadores** — lista dos criadores e perfis grandes (Instagram). Cada post coletado é analisado pela IA e guardado com: formato (reels, carrossel, foto), estrutura/roteiro (gancho, desenvolvimento, CTA), estilo de edição e assunto. Atualiza a cada 30 min.
 4. **Biblioteca de formatos** — padrões aprendidos (ex.: "ranking em 5 cortes rápidos", "reação + contexto") com exemplos.
-5. **Ideias** — a IA cruza as notícias recentes com os formatos aprendidos e sugere ideias com roteiro, estrutura e formato prontos. Regra fixa: nunca copiar o mesmo vídeo/formato de um conteúdo que acabou de sair sobre o mesmo assunto — só reaproveitar a estrutura em assuntos posteriores. Botão "Adicionar à agenda" (Google Agenda opcional).
+5. **Ideias** — a IA cruza as notícias recentes com os formatos aprendidos e sugere ideias com roteiro, estrutura e formato prontos. Regra fixa: nunca copiar o mesmo vídeo/formato de um conteúdo que acabou de sair sobre o mesmo assunto — só reaproveitar a estrutura em assuntos posteriores.
+7. **Cronograma (Google Agenda)** — lê sua Google Agenda (estreias, lançamentos, eventos, temas do mês) em visão dia/semana/mês. A Love usa esses compromissos para sugerir ideias do dia, da semana e do mês, e cada ideia/post aprovado vira evento na agenda.
 6. **Estúdio de posts** — gera post estático ou carrossel (até 10 slides). Prioridade nas imagens: (1) busca automática de fotos oficiais dos personagens, filmes, séries e pessoas citados (pôsteres, cenas e fotos de elenco via TMDB, mais busca de imagens na web); (2) foto da própria notícia; (3) imagem criada por IA só como último recurso. Você escolhe as fotos numa galeria antes de gerar. Calendário semanal para planejar as postagens e baixar as imagens.
 
 ## Serviços necessários
@@ -24,7 +25,7 @@ Painel privado (só você, com login) que monitora notícias de cinema/música/m
 - **Firecrawl** (conector) — leitura das notícias dos sites quando o RSS não bastar.
 - **X (Twitter)** (conector) — busca de posts e imagens públicas sobre os assuntos (o plano gratuito do X tem limite baixo de leituras).
 - Raspadores externos (Scrapy, webscraper.io etc.) enviam dados para a entrada segura do site; também servem para notícias e imagens. Tela de importação manual de CSV/JSON incluída.
-- **Google Agenda** (opcional, depois).
+- **Google Agenda** (conector) — leitura e criação de eventos na sua conta.
 
 ## Detalhes técnicos
 - Tabelas: sources, articles (url única, published_at), creators, creator_posts (análise IA em jsonb), format_patterns, ideas, generated_posts, scheduled_posts, job_runs (trava e pausa).
@@ -37,6 +38,6 @@ Painel privado (só você, com login) que monitora notícias de cinema/música/m
 ## Ordem de entrega
 1. Login + Newsletter automática.
 2. Coleta e análise dos criadores + biblioteca.
-3. Ideias.
-4. Estúdio de posts + calendário.
-5. Google Agenda.
+3. Google Agenda + Cronograma.
+4. Ideias da Love (ligadas ao cronograma).
+5. Estúdio de posts.

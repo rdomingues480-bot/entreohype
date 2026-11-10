@@ -10,12 +10,59 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedCriadoresRouteImport } from './routes/_authenticated/criadores'
+import { Route as AuthenticatedCronogramaRouteImport } from './routes/_authenticated/cronograma'
+import { Route as AuthenticatedEstudioRouteImport } from './routes/_authenticated/estudio'
+import { Route as AuthenticatedFormatosRouteImport } from './routes/_authenticated/formatos'
+import { Route as AuthenticatedIdeiasRouteImport } from './routes/_authenticated/ideias'
+import { Route as AuthenticatedNewsletterRouteImport } from './routes/_authenticated/newsletter'
 import { Route as ApiPublicCronNewsRouteImport } from './routes/api/public/cron/news'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedCriadoresRoute = AuthenticatedCriadoresRouteImport.update({
+  id: '/criadores',
+  path: '/criadores',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCronogramaRoute = AuthenticatedCronogramaRouteImport.update({
+  id: '/cronograma',
+  path: '/cronograma',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEstudioRoute = AuthenticatedEstudioRouteImport.update({
+  id: '/estudio',
+  path: '/estudio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFormatosRoute = AuthenticatedFormatosRouteImport.update({
+  id: '/formatos',
+  path: '/formatos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIdeiasRoute = AuthenticatedIdeiasRouteImport.update({
+  id: '/ideias',
+  path: '/ideias',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNewsletterRoute = AuthenticatedNewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiPublicCronNewsRoute = ApiPublicCronNewsRouteImport.update({
   id: '/api/public/cron/news',
@@ -25,27 +72,80 @@ const ApiPublicCronNewsRoute = ApiPublicCronNewsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/criadores': typeof AuthenticatedCriadoresRoute
+  '/cronograma': typeof AuthenticatedCronogramaRoute
+  '/estudio': typeof AuthenticatedEstudioRoute
+  '/formatos': typeof AuthenticatedFormatosRoute
+  '/ideias': typeof AuthenticatedIdeiasRoute
+  '/newsletter': typeof AuthenticatedNewsletterRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/criadores': typeof AuthenticatedCriadoresRoute
+  '/cronograma': typeof AuthenticatedCronogramaRoute
+  '/estudio': typeof AuthenticatedEstudioRoute
+  '/formatos': typeof AuthenticatedFormatosRoute
+  '/ideias': typeof AuthenticatedIdeiasRoute
+  '/newsletter': typeof AuthenticatedNewsletterRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/criadores': typeof AuthenticatedCriadoresRoute
+  '/_authenticated/cronograma': typeof AuthenticatedCronogramaRoute
+  '/_authenticated/estudio': typeof AuthenticatedEstudioRoute
+  '/_authenticated/formatos': typeof AuthenticatedFormatosRoute
+  '/_authenticated/ideias': typeof AuthenticatedIdeiasRoute
+  '/_authenticated/newsletter': typeof AuthenticatedNewsletterRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/cron/news'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/criadores'
+    | '/cronograma'
+    | '/estudio'
+    | '/formatos'
+    | '/ideias'
+    | '/newsletter'
+    | '/api/public/cron/news'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/cron/news'
-  id: '__root__' | '/' | '/api/public/cron/news'
+  to:
+    | '/'
+    | '/auth'
+    | '/criadores'
+    | '/cronograma'
+    | '/estudio'
+    | '/formatos'
+    | '/ideias'
+    | '/newsletter'
+    | '/api/public/cron/news'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/criadores'
+    | '/_authenticated/cronograma'
+    | '/_authenticated/estudio'
+    | '/_authenticated/formatos'
+    | '/_authenticated/ideias'
+    | '/_authenticated/newsletter'
+    | '/api/public/cron/news'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   ApiPublicCronNewsRoute: typeof ApiPublicCronNewsRoute
 }
 
@@ -58,6 +158,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/criadores': {
+      id: '/_authenticated/criadores'
+      path: '/criadores'
+      fullPath: '/criadores'
+      preLoaderRoute: typeof AuthenticatedCriadoresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cronograma': {
+      id: '/_authenticated/cronograma'
+      path: '/cronograma'
+      fullPath: '/cronograma'
+      preLoaderRoute: typeof AuthenticatedCronogramaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estudio': {
+      id: '/_authenticated/estudio'
+      path: '/estudio'
+      fullPath: '/estudio'
+      preLoaderRoute: typeof AuthenticatedEstudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/formatos': {
+      id: '/_authenticated/formatos'
+      path: '/formatos'
+      fullPath: '/formatos'
+      preLoaderRoute: typeof AuthenticatedFormatosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ideias': {
+      id: '/_authenticated/ideias'
+      path: '/ideias'
+      fullPath: '/ideias'
+      preLoaderRoute: typeof AuthenticatedIdeiasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/newsletter': {
+      id: '/_authenticated/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof AuthenticatedNewsletterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/cron/news': {
       id: '/api/public/cron/news'
       path: '/api/public/cron/news'
@@ -68,8 +224,31 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCriadoresRoute: typeof AuthenticatedCriadoresRoute
+  AuthenticatedCronogramaRoute: typeof AuthenticatedCronogramaRoute
+  AuthenticatedEstudioRoute: typeof AuthenticatedEstudioRoute
+  AuthenticatedFormatosRoute: typeof AuthenticatedFormatosRoute
+  AuthenticatedIdeiasRoute: typeof AuthenticatedIdeiasRoute
+  AuthenticatedNewsletterRoute: typeof AuthenticatedNewsletterRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCriadoresRoute: AuthenticatedCriadoresRoute,
+  AuthenticatedCronogramaRoute: AuthenticatedCronogramaRoute,
+  AuthenticatedEstudioRoute: AuthenticatedEstudioRoute,
+  AuthenticatedFormatosRoute: AuthenticatedFormatosRoute,
+  AuthenticatedIdeiasRoute: AuthenticatedIdeiasRoute,
+  AuthenticatedNewsletterRoute: AuthenticatedNewsletterRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   ApiPublicCronNewsRoute: ApiPublicCronNewsRoute,
 }
 export const routeTree = rootRouteImport

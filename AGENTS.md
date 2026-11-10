@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- News sync runs server-side in `src/lib/news-sync.server.ts`, triggered by the managed cron route `/api/public/cron/news` and the "Atualizar agora" server fn; it uses the `job_runs` row lock so runs never overlap.
+- Feeds without native RSS use Google News RSS (`site:` query) as the free source; paid scrapers (Apify) are not allowed.

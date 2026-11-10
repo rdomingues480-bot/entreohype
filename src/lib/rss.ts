@@ -45,13 +45,13 @@ export function parseFeed(xml: string, stripSuffix?: string): FeedItem[] {
   const items: Record<string, unknown>[] = Array.isArray(raw) ? raw : [raw];
   const out: FeedItem[] = [];
   for (const it of items) {
-    const url = text(it.link).trim();
-    let title = stripHtml(text(it.title));
+    const url = text(it["link"]).trim();
+    let title = stripHtml(text(it["title"]));
     if (!url || !title) continue;
     if (stripSuffix && title.endsWith(` - ${stripSuffix}`)) title = title.slice(0, -(stripSuffix.length + 3));
-    const html = text(it["content:encoded"]) || text(it.description);
-    const summary = stripHtml(text(it.description)).slice(0, 400) || null;
-    const d = new Date(text(it.pubDate) || text(it["dc:date"]));
+    const html = text(it["content:encoded"]) || text(it["description"]);
+    const summary = stripHtml(text(it["description"])).slice(0, 400) || null;
+    const d = new Date(text(it["pubDate"]) || text(it["dc:date"]));
     out.push({
       url,
       title,

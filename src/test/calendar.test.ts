@@ -18,6 +18,10 @@ describe("Cronograma editorial", () => {
     expect(classifyEditoria({ title: "Estreia de Duna nos cinemas" })).toBe("cinema");
   });
 
+  it("episode codes like 3x01 go to cinema", () => {
+    expect(classifyEditoria({ title: "ANÉIS DO PODER 3X01 E 3X02" })).toBe("cinema");
+  });
+
   it("explicit editoria tag wins over keywords", () => {
     expect(classifyEditoria({ title: "Estreia do filme", editoriaTag: "moda" })).toBe("moda");
   });

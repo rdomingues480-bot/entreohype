@@ -29,7 +29,7 @@ export const EDITORIAS: { id: Editoria; label: string }[] = [
 
 const KEYWORDS: [Exclude<Editoria, "feriado" | "geral">, string[]][] = [
   ["moda", ["moda", "desfile", "fashion", "met gala", "semana de moda", "colecao", "spfw", "look", "passarela"]],
-  ["musica", ["musica", "show", "album", "single", "clipe", "turne", "tour", "festival de musica", "lollapalooza", "rock in rio", "grammy", "vma", "cantor", "cantora", "banda", "kpop", "k-pop", "ep", "playlist", "the town", "primavera sound"]],
+  ["musica", ["musica", "show", "album", "single", "clipe", "turne", "tour", "festival de musica", "lollapalooza", "rock in rio", "grammy", "vma", "cantor", "cantora", "banda", "kpop", "k-pop", "ep", "playlist", "deluxe", "lancamento do album", "feat", "the town", "primavera sound"]],
   ["cinema", ["estreia", "filme", "serie", "series", "trailer", "cinema", "oscar", "temporada", "netflix", "prime video", "disney", "hbo", "max", "globoplay", "emmy", "globo de ouro", "golden globe", "cannes", "ccxp", "bilheteria", "anime", "episodio"]],
 ];
 
@@ -43,6 +43,8 @@ export function classifyEditoria(input: { title: string; description?: string | 
   if (tag && EDITORIAS.some((e) => e.id === tag)) return tag;
   if (input.isHolidayCalendar) return "feriado";
   const text = ` ${normalize(`${input.title} ${input.description ?? ""}`).replace(/[^a-z0-9-]+/g, " ")} `;
+  // Episode codes like "3x01" or "S02E05" mean a series.
+  if (/ (\d{1,2}x\d{1,3}|s\d{1,2}e\d{1,3}) /.test(text)) return "cinema";
   for (const [editoria, words] of KEYWORDS) {
     if (words.some((w) => text.includes(` ${w} `))) return editoria;
   }

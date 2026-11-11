@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 - News sync runs server-side in `src/lib/news-sync.server.ts`, triggered by the managed cron route `/api/public/cron/news` and the "Atualizar agora" server fn; it uses the `job_runs` row lock so runs never overlap.
 - Feeds without native RSS use Google News RSS (`site:` query) as the free source; paid scrapers (Apify) are not allowed.
+- Google Agenda goes through the connector gateway only in `src/lib/calendar.server.ts`, exposed via auth-protected server fns in `calendar.functions.ts`; editoria comes from the event's private `editoria` property first, then keywords (`src/lib/calendar.ts`), so app-created events keep their tag.

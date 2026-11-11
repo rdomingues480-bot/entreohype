@@ -24,7 +24,7 @@ type GEvent = {
   id: string;
   status?: string;
   summary?: string;
-  description?: string;
+  description?: string | undefined;
   location?: string;
   htmlLink?: string;
   start?: { date?: string; dateTime?: string };
@@ -67,13 +67,13 @@ export async function listEvents(timeMin: string, timeMax: string): Promise<Cale
 
 export async function createEvent(input: {
   title: string;
-  description?: string;
+  description?: string | undefined;
   editoria: string;
   allDay: boolean;
   date: string; // YYYY-MM-DD
   endDate: string; // YYYY-MM-DD exclusive for all-day
-  startDateTime?: string;
-  endDateTime?: string;
+  startDateTime?: string | undefined;
+  endDateTime?: string | undefined;
   timeZone: string;
 }) {
   const body = {

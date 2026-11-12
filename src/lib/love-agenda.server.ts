@@ -86,7 +86,7 @@ const schema = z.object({
   ),
 });
 
-async function classify(apiKey: string, items: Pending[], hints: Map<string, string[]>, research: string | null, today: string) {
+export async function classify(apiKey: string, items: Pending[], hints: Map<string, string[]>, research: string | null, today: string) {
   const { provider } = createResponsesProvider(apiKey);
   let streamError: unknown;
   const result = streamText({
@@ -125,7 +125,7 @@ Responda um item para cada [id] recebido, usando o mesmo id.${research ? "\nUse 
   }
 }
 
-async function research(apiKey: string, items: Pending[], today: string) {
+export async function research(apiKey: string, items: Pending[], today: string) {
   const { provider } = createGoogleSearchProvider(apiKey);
   let streamError: unknown;
   const result = streamText({

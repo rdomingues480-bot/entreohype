@@ -60,6 +60,7 @@
   --color-turquesa: var(--turquesa);
   --color-laranja: var(--laranja);
   --color-amarelo: var(--amarelo);
+  --color-tinta: var(--tinta);
   --font-display: "Shrikhand", serif;
   --font-sans: "DM Sans", system-ui, sans-serif;
   --color-ring-offset-background: var(--background);
@@ -103,6 +104,7 @@
   --turquesa: oklch(0.83 0.13 182);
   --laranja: oklch(0.68 0.21 42);
   --amarelo: oklch(0.9 0.17 103);
+  --tinta: oklch(0.25 0.05 50);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);

@@ -58,6 +58,33 @@ export type Database = {
           },
         ]
       }
+      event_insights: {
+        Row: {
+          contexto: string | null
+          editoria: string
+          pesquisado: boolean
+          signature: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          contexto?: string | null
+          editoria: string
+          pesquisado?: boolean
+          signature: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          contexto?: string | null
+          editoria?: string
+          pesquisado?: boolean
+          signature?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       job_runs: {
         Row: {
           job: string

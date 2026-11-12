@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyEditoria, eventDayKeys, viewRange, toKey } from "@/lib/calendar";
+import { classifyEditoria, eventDayKeys, insightText, viewRange, toKey } from "@/lib/calendar";
 
 describe("Cronograma editorial", () => {
   it("all-day event end date is exclusive (Oct 21–24 covers 21, 22, 23)", () => {
@@ -34,5 +34,27 @@ describe("Cronograma editorial", () => {
     const r = viewRange("semana", new Date(2026, 10, 11)); // Wed Nov 11
     expect(toKey(r.start)).toBe("2026-11-08");
     expect(toKey(r.end)).toBe("2026-11-15");
+  });
+
+  it("Love's reading decides when there is no explicit tag", () => {
+    expect(classifyEditoria({ title: "Visionquest", aiEditoria: "cinema" })).toBe("cinema");
+    expect(classifyEditoria({ title: "Nubank House", aiEditoria: "eventos" })).toBe("eventos");
+  });
+
+  it("explicit tag beats Love's reading", () => {
+    expect(classifyEditoria({ title: "GTA 6", editoriaTag: "cinema", aiEditoria: "games" })).toBe("cinema");
+  });
+
+  it("holiday calendar beats Love's reading", () => {
+    expect(classifyEditoria({ title: "Carnaval", isHolidayCalendar: true, aiEditoria: "eventos" })).toBe("feriado");
+  });
+
+  it("without Love, games and events have keyword fallbacks", () => {
+    expect(classifyEditoria({ title: "Lançamento GTA 6" })).toBe("games");
+    expect(classifyEditoria({ title: "CCXP 2026" })).toBe("eventos");
+  });
+
+  it("same title and notes share one Love analysis (accents and case ignored)", () => {
+    expect(insightText("Visionquest Ep. 1", null)).toBe(insightText("VISIONQUEST ep. 1", ""));
   });
 });

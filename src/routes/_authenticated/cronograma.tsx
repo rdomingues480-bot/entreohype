@@ -2,10 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, Plus, RefreshCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Globe, Plus, RefreshCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { createCalendarEvent, getCalendarEvents } from "@/lib/calendar.functions";
+import { analyzeAgenda } from "@/lib/love.functions";
 import {
   addDays,
   classifyEditoria,
@@ -38,19 +39,26 @@ const STYLE: Record<Editoria, string> = {
   cinema: "bg-primary text-primary-foreground",
   musica: "bg-magenta text-primary-foreground",
   moda: "bg-amarelo text-secondary-foreground",
-  feriado: "bg-turquesa text-foreground",
+  games: "bg-tinta text-turquesa",
+  eventos: "bg-turquesa text-foreground",
+  feriado: "bg-accent text-accent-foreground",
   geral: "bg-muted text-foreground",
 };
 const DOT: Record<Editoria, string> = {
   cinema: "bg-primary",
   musica: "bg-magenta",
   moda: "bg-amarelo",
-  feriado: "bg-turquesa",
+  games: "bg-tinta",
+  eventos: "bg-turquesa",
+  feriado: "bg-primary/40",
   geral: "bg-muted-foreground",
 };
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
-type Ev = CalendarEventDTO & { editoria: Editoria };
+type Ev = CalendarEventDTO & { editoria: Editoria; contexto: string | null; pesquisado: boolean };
+
+const evKey = (e: CalendarEventDTO) => `${e.calendarId}|${e.id}`;
+const hasValidTag = (e: CalendarEventDTO) => !!e.editoriaTag && EDITORIAS.some((x) => x.id === e.editoriaTag);
 
 function timeLabel(ev: Ev) {
   if (ev.allDay) return "Dia todo";
@@ -71,11 +79,37 @@ function Cronograma() {
     refetchInterval: 5 * 60_000,
   });
 
-  const events = useMemo<Ev[]>(
+  // Love reads every event that has no explicit editoria and isn't a holiday.
+  const analyze = useServerFn(analyzeAgenda);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const loveItems = useMemo(
     () =>
-      (q.data?.events ?? []).map((e) => ({ ...e, editoria: classifyEditoria(e) })).filter((e) => filter === "all" || e.editoria === filter),
-    [q.data, filter],
+      (q.data?.events ?? [])
+        .filter((e) => !hasValidTag(e) && !e.isHolidayCalendar)
+        .map((e) => ({ key: evKey(e), title: e.title.slice(0, 300), description: e.description?.slice(0, 4000) ?? null, calendarName: e.calendarName.slice(0, 200), date: e.start.slice(0, 10) })),
+    [q.data],
   );
+  const love = useQuery({
+    queryKey: ["love-agenda", loveItems.map((i) => i.key + i.title).join("\n"), retryNonce],
+    queryFn: () => analyze({ data: { items: loveItems, retry: retryNonce > 0 } }),
+    enabled: loveItems.length > 0,
+    staleTime: Infinity,
+    placeholderData: (prev) => prev,
+    refetchInterval: (query) => {
+      const d = query.state.data;
+      return d && d.pending > 0 && !d.error ? 1500 : false;
+    },
+  });
+
+  const allEvents = useMemo<Ev[]>(
+    () =>
+      (q.data?.events ?? []).map((e) => {
+        const ins = love.data?.insights[evKey(e)];
+        return { ...e, editoria: classifyEditoria({ ...e, aiEditoria: ins?.editoria ?? null }), contexto: ins?.contexto ?? null, pesquisado: ins?.pesquisado ?? false };
+      }),
+    [q.data, love.data],
+  );
+  const events = useMemo(() => allEvents.filter((e) => filter === "all" || e.editoria === filter), [allEvents, filter]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, Ev[]>();
@@ -88,11 +122,12 @@ function Cronograma() {
     const c = new Map<Editoria, number>();
     const startK = toKey(view === "mes" ? new Date(anchor.getFullYear(), anchor.getMonth(), 1) : range.start);
     const endK = toKey(view === "mes" ? new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1) : range.end);
-    for (const ev of (q.data?.events ?? []).map((e) => ({ ...e, editoria: classifyEditoria(e) }))) {
+    for (const ev of allEvents) {
       if (eventDayKeys(ev).some((k) => k >= startK && k < endK)) c.set(ev.editoria, (c.get(ev.editoria) ?? 0) + 1);
     }
     return c;
-  }, [q.data, range, view, anchor]);
+  }, [allEvents, range, view, anchor]);
+  const lovePending = love.data ? love.data.pending : loveItems.length;
 
   const title =
     view === "dia"
@@ -151,6 +186,21 @@ function Cronograma() {
         </div>
       )}
       {q.isLoading && <p className="text-muted-foreground">Carregando agenda...</p>}
+      {loveItems.length > 0 && (love.isFetching || love.data?.error) && (
+        <div className={`flex flex-wrap items-center gap-3 rounded-2xl border p-3 text-sm ${love.data?.error ? "border-destructive/40 bg-destructive/5 text-destructive" : "border-magenta/30 bg-accent/40 text-foreground"}`}>
+          <Sparkles className={`h-4 w-4 shrink-0 ${love.data?.error ? "" : "animate-pulse text-magenta"}`} />
+          {love.data?.error && !love.isFetching ? (
+            <>
+              <span className="flex-1">{love.data.error}</span>
+              <button onClick={() => setRetryNonce((n) => n + 1)} className="rounded-full border border-current px-3 py-1 text-xs font-bold">Tentar de novo</button>
+            </>
+          ) : (
+            <span>
+              <b>Love</b> está lendo {lovePending > 0 ? `${lovePending} compromisso${lovePending > 1 ? "s" : ""}` : "a agenda"} e pesquisando na web o que ainda não conhece...
+            </span>
+          )}
+        </div>
+      )}
 
       {!q.isLoading && view === "dia" && <DayList events={byDay.get(toKey(anchor)) ?? []} />}
       {!q.isLoading && view === "semana" && (
@@ -188,7 +238,7 @@ function Cronograma() {
                   <span className={`text-sm font-bold ${k === todayKey ? "text-primary" : "text-foreground"}`}>{d.getDate()}</span>
                   <div className="mt-1 space-y-1">
                     {list.slice(0, 3).map((ev) => (
-                      <div key={ev.calendarId + ev.id} className={`truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${STYLE[ev.editoria]}`}>{ev.title}</div>
+                      <div key={ev.calendarId + ev.id} title={ev.contexto ?? undefined} className={`truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${STYLE[ev.editoria]}`}>{ev.title}</div>
                     ))}
                     {list.length > 3 && <div className="px-1 text-[11px] text-muted-foreground">+{list.length - 3} mais</div>}
                   </div>
@@ -204,7 +254,7 @@ function Cronograma() {
 
 function EventChip({ ev, showTime }: { ev: Ev; showTime?: boolean }) {
   return (
-    <a href={ev.link ?? undefined} target="_blank" rel="noreferrer" title={ev.title} className={`block rounded-lg px-2 py-1 text-xs font-semibold leading-tight ${STYLE[ev.editoria]}`}>
+    <a href={ev.link ?? undefined} target="_blank" rel="noreferrer" title={ev.contexto ? `${ev.title} — ${ev.contexto}` : ev.title} className={`block rounded-lg px-2 py-1 text-xs font-semibold leading-tight ${STYLE[ev.editoria]}`}>
       {showTime && <span className="block text-[10px] font-medium opacity-80">{timeLabel(ev)}</span>}
       <span className="line-clamp-2">{ev.title}</span>
     </a>
@@ -234,6 +284,19 @@ function DayList({ events }: { events: Ev[] }) {
               )}
             </div>
             <h3 className="font-sans text-base font-bold">{ev.title}</h3>
+            {ev.contexto && (
+              <p className="flex items-start gap-1.5 text-sm text-foreground">
+                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-magenta" />
+                <span>
+                  <b className="text-magenta">Love:</b> {ev.contexto}
+                  {ev.pesquisado && (
+                    <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                      <Globe className="h-3 w-3" /> pesquisado na web
+                    </span>
+                  )}
+                </span>
+              </p>
+            )}
             {ev.description && <p className="line-clamp-3 whitespace-pre-line text-sm text-muted-foreground">{ev.description.replace(/<[^>]+>/g, " ")}</p>}
           </div>
           {ev.link && (

@@ -25,7 +25,7 @@ export const createCalendarEvent = createServerFn({ method: "POST" })
       .object({
         title: z.string().trim().min(1).max(200),
         description: z.string().max(4000).optional(),
-        editoria: z.enum(["cinema", "musica", "moda", "feriado", "geral"]),
+        editoria: z.enum(["cinema", "musica", "moda", "games", "eventos", "feriado", "geral"]),
         allDay: z.boolean(),
         date: dateKey,
         endDate: dateKey,

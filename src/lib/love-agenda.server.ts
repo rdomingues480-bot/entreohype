@@ -190,7 +190,7 @@ export async function analyzeEvents(supabase: Db, items: LoveItem[], opts: { ret
     const first = await classify(apiKey, batch, hints, null, today);
     const answers = new Map(first.map((a) => [a.id, { ...a, pesquisado: false }]));
 
-    const unsure = batch.filter((b) => answers.get(b.ref)?.confianca !== "alta" || answers.get(b.ref)?.editoria === "geral");
+    const unsure = batch.filter((b) => answers.get(b.ref)?.confianca !== "alta");
     if (unsure.length) {
       const web = await research(apiKey, unsure, today);
       const second = await classify(apiKey, unsure, hints, web, today);

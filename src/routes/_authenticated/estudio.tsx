@@ -100,7 +100,7 @@ function Estudio() {
   }
 
   function addSlide() {
-    if (slides.length >= 10) return toast.message("O carrossel vai até 10 slides.");
+    if (slides.length >= 10) { toast.message("O carrossel vai até 10 slides."); return; }
     setSlides((s) => [...s, { image: null, title: "", text: "" }]);
     setCurrent(slides.length);
   }

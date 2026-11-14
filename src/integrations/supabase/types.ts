@@ -58,6 +58,116 @@ export type Database = {
           },
         ]
       }
+      creator_posts: {
+        Row: {
+          analysis: Json | null
+          caption: string | null
+          comments_count: number | null
+          created_at: string
+          creator_id: string
+          formato: string
+          id: string
+          ig_media_id: string
+          like_count: number | null
+          media_product_type: string | null
+          media_type: string
+          media_url: string | null
+          permalink: string | null
+          posted_at: string
+          preview_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          analysis?: Json | null
+          caption?: string | null
+          comments_count?: number | null
+          created_at?: string
+          creator_id: string
+          formato: string
+          id?: string
+          ig_media_id: string
+          like_count?: number | null
+          media_product_type?: string | null
+          media_type: string
+          media_url?: string | null
+          permalink?: string | null
+          posted_at: string
+          preview_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          analysis?: Json | null
+          caption?: string | null
+          comments_count?: number | null
+          created_at?: string
+          creator_id?: string
+          formato?: string
+          id?: string
+          ig_media_id?: string
+          like_count?: number | null
+          media_product_type?: string | null
+          media_type?: string
+          media_url?: string | null
+          permalink?: string | null
+          posted_at?: string
+          preview_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_posts_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creators: {
+        Row: {
+          active: boolean
+          biography: string | null
+          created_at: string
+          editoria: string
+          followers_count: number | null
+          id: string
+          last_error: string | null
+          last_synced_at: string | null
+          media_count: number | null
+          name: string | null
+          profile_picture_url: string | null
+          username: string
+        }
+        Insert: {
+          active?: boolean
+          biography?: string | null
+          created_at?: string
+          editoria?: string
+          followers_count?: number | null
+          id?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          media_count?: number | null
+          name?: string | null
+          profile_picture_url?: string | null
+          username: string
+        }
+        Update: {
+          active?: boolean
+          biography?: string | null
+          created_at?: string
+          editoria?: string
+          followers_count?: number | null
+          id?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          media_count?: number | null
+          name?: string | null
+          profile_picture_url?: string | null
+          username?: string
+        }
+        Relationships: []
+      }
       event_insights: {
         Row: {
           contexto: string | null
@@ -82,6 +192,42 @@ export type Database = {
           signature?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      instagram_connection: {
+        Row: {
+          connected_at: string
+          id: number
+          ig_user_id: string
+          ig_username: string | null
+          page_id: string
+          page_name: string | null
+          page_token: string
+          token_expires_at: string | null
+          user_token: string | null
+        }
+        Insert: {
+          connected_at?: string
+          id?: number
+          ig_user_id: string
+          ig_username?: string | null
+          page_id: string
+          page_name?: string | null
+          page_token: string
+          token_expires_at?: string | null
+          user_token?: string | null
+        }
+        Update: {
+          connected_at?: string
+          id?: number
+          ig_user_id?: string
+          ig_username?: string | null
+          page_id?: string
+          page_name?: string | null
+          page_token?: string
+          token_expires_at?: string | null
+          user_token?: string | null
         }
         Relationships: []
       }

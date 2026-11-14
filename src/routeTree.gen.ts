@@ -18,6 +18,7 @@ import { Route as AuthenticatedEstudioRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedFormatosRouteImport } from './routes/_authenticated/formatos'
 import { Route as AuthenticatedIdeiasRouteImport } from './routes/_authenticated/ideias'
 import { Route as AuthenticatedNewsletterRouteImport } from './routes/_authenticated/newsletter'
+import { Route as ApiPublicCronInstagramRouteImport } from './routes/api/public/cron/instagram'
 import { Route as ApiPublicCronNewsRouteImport } from './routes/api/public/cron/news'
 
 const IndexRoute = IndexRouteImport.update({
@@ -64,6 +65,11 @@ const AuthenticatedNewsletterRoute = AuthenticatedNewsletterRouteImport.update({
   path: '/newsletter',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicCronInstagramRoute = ApiPublicCronInstagramRouteImport.update({
+  id: '/api/public/cron/instagram',
+  path: '/api/public/cron/instagram',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCronNewsRoute = ApiPublicCronNewsRouteImport.update({
   id: '/api/public/cron/news',
   path: '/api/public/cron/news',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/formatos': typeof AuthenticatedFormatosRoute
   '/ideias': typeof AuthenticatedIdeiasRoute
   '/newsletter': typeof AuthenticatedNewsletterRoute
+  '/api/public/cron/instagram': typeof ApiPublicCronInstagramRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
 export interface FileRoutesByTo {
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/formatos': typeof AuthenticatedFormatosRoute
   '/ideias': typeof AuthenticatedIdeiasRoute
   '/newsletter': typeof AuthenticatedNewsletterRoute
+  '/api/public/cron/instagram': typeof ApiPublicCronInstagramRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
 export interface FileRoutesById {
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/_authenticated/formatos': typeof AuthenticatedFormatosRoute
   '/_authenticated/ideias': typeof AuthenticatedIdeiasRoute
   '/_authenticated/newsletter': typeof AuthenticatedNewsletterRoute
+  '/api/public/cron/instagram': typeof ApiPublicCronInstagramRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
 export interface FileRouteTypes {
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/formatos'
     | '/ideias'
     | '/newsletter'
+    | '/api/public/cron/instagram'
     | '/api/public/cron/news'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/formatos'
     | '/ideias'
     | '/newsletter'
+    | '/api/public/cron/instagram'
     | '/api/public/cron/news'
   id:
     | '__root__'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/_authenticated/formatos'
     | '/_authenticated/ideias'
     | '/_authenticated/newsletter'
+    | '/api/public/cron/instagram'
     | '/api/public/cron/news'
   fileRoutesById: FileRoutesById
 }
@@ -146,6 +158,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicCronInstagramRoute: typeof ApiPublicCronInstagramRoute
   ApiPublicCronNewsRoute: typeof ApiPublicCronNewsRoute
 }
 
@@ -214,6 +227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNewsletterRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/cron/instagram': {
+      id: '/api/public/cron/instagram'
+      path: '/api/public/cron/instagram'
+      fullPath: '/api/public/cron/instagram'
+      preLoaderRoute: typeof ApiPublicCronInstagramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/news': {
       id: '/api/public/cron/news'
       path: '/api/public/cron/news'
@@ -249,6 +269,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicCronInstagramRoute: ApiPublicCronInstagramRoute,
   ApiPublicCronNewsRoute: ApiPublicCronNewsRoute,
 }
 export const routeTree = rootRouteImport

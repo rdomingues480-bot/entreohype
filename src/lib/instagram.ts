@@ -21,7 +21,7 @@ export function formatoFromMedia(mediaType: string, productType?: string | null)
 export function normalizeUsername(input: string): string | null {
   let v = input.trim();
   const m = v.match(/instagram\.com\/([^/?#\s]+)/i);
-  if (m) v = m[1];
+  if (m?.[1]) v = m[1];
   v = v.replace(/^@+/, "").toLowerCase();
   return /^[a-z0-9._]{1,30}$/.test(v) ? v : null;
 }

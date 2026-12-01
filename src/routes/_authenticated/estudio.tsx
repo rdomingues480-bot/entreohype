@@ -30,8 +30,18 @@ export const Route = createFileRoute("/_authenticated/estudio")({
 type Kind = "movie" | "tv" | "person";
 type Result = { id: number; kind: Kind; name: string; detail: string | null; image: string | null };
 type Photo = { path: string; kind: string; width: number; height: number };
-type Slide = { image: string | null; title: string; text: string };
-type Modelo = "manchete" | "faixa" | "moldura" | "revista" | "polaroid" | "dividido" | "letreiro" | "minimal";
+type Slide = { image: string | null; title: string; text: string; nota?: string };
+type Modelo = "manchete" | "faixa" | "moldura" | "revista" | "polaroid" | "dividido" | "letreiro" | "minimal"
+  | "revista-pop" | "revista-indie" | "revista-tabloide" | "dividido-horizontal" | "dividido-diagonal" | "dividido-versus"
+  | "critica-nota" | "critica-veredito" | "critica-citacao";
+type Fonte = "marca" | "hype" | "editorial" | "letreiro";
+const FONTES: Record<Fonte, { label: string; title: string; body: string; upper: boolean }> = {
+  marca: { label: "Clássico / Marca", title: "Shrikhand, serif", body: "'DM Sans', sans-serif", upper: false },
+  hype: { label: "Hype / Manchete", title: "Anton, sans-serif", body: "'Plus Jakarta Sans', sans-serif", upper: true },
+  editorial: { label: "Editorial Pop", title: "Syne, sans-serif", body: "'Plus Jakarta Sans', sans-serif", upper: false },
+  letreiro: { label: "Letreiro", title: "'Bebas Neue', sans-serif", body: "'DM Sans', sans-serif", upper: true },
+};
+type Ajustes = { fonte: Fonte; tituloEscala: number; textoEscala: number; alinhamento: "left" | "center" | "right"; caixaAlta: boolean };
 type Formato = "retrato" | "quadrado" | "stories" | "paisagem";
 const FORMATOS: Record<Formato, { label: string; h: number }> = {
   retrato: { label: "Feed 4:5", h: 1350 }, quadrado: { label: "Quadrado 1:1", h: 1080 }, stories: { label: "Stories/Reels 9:16", h: 1920 }, paisagem: { label: "Capa/X 16:9", h: 608 },
@@ -52,7 +62,23 @@ const MODELOS: { id: Modelo; label: string; hint: string }[] = [
   { id: "dividido", label: "Dividido", hint: "Metade foto, metade texto lado a lado" },
   { id: "letreiro", label: "Letreiro", hint: "Título gigante atrás, foto em recorte" },
   { id: "minimal", label: "Crítica", hint: "Fundo branco, citação e nota em destaque" },
+  { id: "revista-pop", label: "Revista Pop", hint: "Faixa de cor no topo, código de barras" },
+  { id: "revista-indie", label: "Revista Indie", hint: "Moldura branca, título pequeno e elegante" },
+  { id: "revista-tabloide", label: "Tabloide", hint: "Chamadas inclinadas e selos estourados" },
+  { id: "dividido-horizontal", label: "Dividido em cima/baixo", hint: "Foto em cima, texto embaixo com corte reto" },
+  { id: "dividido-diagonal", label: "Dividido diagonal", hint: "Corte inclinado entre foto e cor" },
+  { id: "dividido-versus", label: "Hype x Crítica", hint: "Dois lados: o hype e a crítica" },
+  { id: "critica-nota", label: "Crítica com nota", hint: "Nota gigante ao lado da foto" },
+  { id: "critica-veredito", label: "Veredito", hint: "Termômetro do hype à crítica" },
+  { id: "critica-citacao", label: "Citação", hint: "Frase grande em fundo de cor" },
 ];
+const FAMILIAS: { label: string; ids: Modelo[] }[] = [
+  { label: "Clássicos", ids: ["manchete", "faixa", "moldura", "polaroid", "letreiro"] },
+  { label: "Capa de revista", ids: ["revista", "revista-pop", "revista-indie", "revista-tabloide"] },
+  { label: "Dividido", ids: ["dividido", "dividido-horizontal", "dividido-diagonal", "dividido-versus"] },
+  { label: "Crítica", ids: ["minimal", "critica-nota", "critica-veredito", "critica-citacao"] },
+];
+const PADRAO: Ajustes = { fonte: "marca", tituloEscala: 1, textoEscala: 1, alinhamento: "left", caixaAlta: false };
 const KIND_ICON = { movie: Film, tv: Tv, person: User };
 
 function Estudio() {
@@ -76,6 +102,8 @@ function Estudio() {
   const webSearch = useServerFn(searchWebPhotos);
   const [webGroups, setWebGroups] = useState<{ query: string; photos: WebPhoto[] }[]>([]);
   const [marca, setMarca] = useState(false);
+  const [aj, setAj] = useState<Ajustes>(PADRAO);
+  const setA = (patch: Partial<Ajustes>) => setAj((a) => ({ ...a, ...patch }));
   const [exporting, setExporting] = useState(false);
   const refs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -239,14 +267,57 @@ function Estudio() {
       <div className="grid gap-6 lg:grid-cols-[1fr_auto]">
         <section className="space-y-5 rounded-3xl border bg-card p-5">
           <div>
-            <p className="mb-2 font-semibold">Direção de arte (sugestões para testar)</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {MODELOS.map((m) => (
-                <button key={m.id} onClick={() => setModelo(m.id)} className={cn("rounded-2xl border-2 p-3 text-left", modelo === m.id ? "border-primary bg-accent" : "border-border")}>
-                  <p className="font-semibold">{m.label}</p>
-                  <p className="text-xs text-muted-foreground">{m.hint}</p>
-                </button>
-              ))}
+            <p className="mb-2 font-semibold">Direção de arte ({MODELOS.length} modelos para testar)</p>
+            {FAMILIAS.map((f) => (
+              <div key={f.label} className="mb-3">
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">{f.label}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {f.ids.map((id) => MODELOS.find((m) => m.id === id)!).map((m) => (
+                    <button key={m.id} onClick={() => setModelo(m.id)} className={cn("rounded-2xl border-2 p-3 text-left", modelo === m.id ? "border-primary bg-accent" : "border-border")}>
+                      <p className="font-semibold">{m.label}</p>
+                      <p className="text-xs text-muted-foreground">{m.hint}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-3 rounded-2xl border p-4">
+            <div className="flex items-center justify-between">
+              <p className="font-semibold">Editar modelo</p>
+              <Button size="sm" variant="ghost" onClick={() => setAj(PADRAO)}>Restaurar</Button>
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-semibold">Estilo de fonte</p>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(FONTES) as Fonte[]).map((f) => (
+                  <button key={f} onClick={() => setA({ fonte: f, caixaAlta: FONTES[f].upper })} style={{ fontFamily: FONTES[f].title }}
+                    className={cn("rounded-full border-2 px-3 py-1.5 text-sm", aj.fonte === f ? "border-foreground" : "border-border")}>
+                    {FONTES[f].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="tit-esc">Tamanho do título ({Math.round(aj.tituloEscala * 100)}%)</Label>
+                <input id="tit-esc" type="range" min={0.6} max={1.6} step={0.05} value={aj.tituloEscala} onChange={(e) => setA({ tituloEscala: Number(e.target.value) })} className="mt-2 w-full accent-[var(--primary)]" />
+              </div>
+              <div>
+                <Label htmlFor="txt-esc">Tamanho do texto ({Math.round(aj.textoEscala * 100)}%)</Label>
+                <input id="txt-esc" type="range" min={0.6} max={1.6} step={0.05} value={aj.textoEscala} onChange={(e) => setA({ textoEscala: Number(e.target.value) })} className="mt-2 w-full accent-[var(--primary)]" />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex gap-1">
+                {([["left", "Esquerda"], ["center", "Centro"], ["right", "Direita"]] as const).map(([v, l]) => (
+                  <button key={v} onClick={() => setA({ alinhamento: v })} className={cn("rounded-full border-2 px-3 py-1 text-sm", aj.alinhamento === v ? "border-foreground" : "border-border")}>{l}</button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch id="caixa" checked={aj.caixaAlta} onCheckedChange={(v) => setA({ caixaAlta: v })} />
+                <Label htmlFor="caixa">Título em caixa alta</Label>
+              </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-4">
@@ -313,6 +384,12 @@ function Estudio() {
               <Label htmlFor="texto">Texto de apoio</Label>
               <Textarea id="texto" value={slide.text} onChange={(e) => update({ text: e.target.value })} maxLength={280} className="mt-1" rows={3} />
             </div>
+            {modelo.startsWith("critica") || modelo === "dividido-versus" ? (
+              <div>
+                <Label htmlFor="nota">{modelo === "dividido-versus" ? "Lado da crítica" : modelo === "critica-veredito" ? "Veredito (0 a 10)" : "Nota"}</Label>
+                <Input id="nota" value={slide.nota ?? ""} onChange={(e) => update({ nota: e.target.value })} maxLength={80} className="mt-1" placeholder={modelo === "dividido-versus" ? "Ex.: Roteiro fraco no 3º ato" : "Ex.: 8,5"} />
+              </div>
+            ) : null}
             {!slide.image && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground"><ImageIcon className="h-4 w-4" /> Busque acima e clique numa foto para colocá-la neste slide.</p>
             )}
@@ -328,7 +405,7 @@ function Estudio() {
           <p className="mb-2 text-sm font-semibold text-muted-foreground">Prévia do slide {current + 1}</p>
           <div className="overflow-hidden rounded-2xl shadow-lg" style={{ width: 1080 * scale, height: H * scale }}>
             <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-              <SlideArt slide={slide} index={current} total={slides.length} modelo={modelo} paleta={paleta} tag={tag} marca={marca} height={H} />
+              <SlideArt slide={slide} index={current} total={slides.length} modelo={modelo} paleta={paleta} tag={tag} marca={marca} height={H} aj={aj} />
             </div>
           </div>
         </section>
@@ -338,7 +415,7 @@ function Estudio() {
       <div aria-hidden className="pointer-events-none fixed -left-[10000px] top-0">
         {slides.map((s, i) => (
           <div key={i} ref={(el) => { refs.current[i] = el; }}>
-            <SlideArt slide={s} index={i} total={slides.length} modelo={modelo} paleta={paleta} tag={tag} marca={marca} height={H} />
+            <SlideArt slide={s} index={i} total={slides.length} modelo={modelo} paleta={paleta} tag={tag} marca={marca} height={H} aj={aj} />
           </div>
         ))}
       </div>
@@ -346,7 +423,8 @@ function Estudio() {
   );
 }
 
-function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height }: { slide: Slide; index: number; total: number; modelo: Modelo; paleta: Paleta; tag: string; marca: boolean; height: number }) {
+function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj }: { slide: Slide; index: number; total: number; modelo: Modelo; paleta: Paleta; tag: string; marca: boolean; height: number; aj: Ajustes }) {
+  const F = FONTES[aj.fonte];
   const p = PALETAS[paleta];
   const cover = index === 0;
   const photo = slide.image ? (
@@ -354,8 +432,17 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height }: {
   ) : (
     <div className="flex h-full w-full items-center justify-center bg-muted text-5xl text-muted-foreground">sem foto</div>
   );
-  const title = <h2 className={cn("font-display leading-[1.05]", cover ? "text-[92px]" : "text-[68px]")}>{slide.title || (cover ? "Sua manchete aqui" : "")}</h2>;
-  const text = slide.text ? <p className="mt-6 text-[36px] font-medium leading-snug">{slide.text}</p> : null;
+  const tituloBase = (cover ? 92 : 68) * (F.upper ? 1.15 : 1);
+  const mkTitle = (base = tituloBase) => (
+    <h2 className="leading-[1.02]" style={{ fontFamily: F.title, fontSize: base * aj.tituloEscala, textAlign: aj.alinhamento, textTransform: aj.caixaAlta ? "uppercase" : "none", fontWeight: aj.fonte === "editorial" ? 800 : 400 }}>
+      {slide.title || (cover ? "Sua manchete aqui" : "")}
+    </h2>
+  );
+  const mkText = (base = 36) => slide.text ? <p className="mt-6 font-medium leading-snug" style={{ fontFamily: F.body, fontSize: base * aj.textoEscala, textAlign: aj.alinhamento }}>{slide.text}</p> : null;
+  const title = mkTitle();
+  const text = mkText();
+  const nota = slide.nota || "8,5";
+  const notaNum = Math.max(0, Math.min(10, Number.parseFloat(nota.replace(",", ".")) || 0));
   const selo = tag ? <span className={cn("inline-block rounded-full px-7 py-3 text-[30px] font-bold uppercase tracking-wider text-tinta", p.accent)}>{tag}</span> : null;
   const footer = (
     <div className="absolute bottom-10 right-12 flex items-center gap-6 text-[28px] font-semibold">
@@ -434,7 +521,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height }: {
           <div className="absolute inset-y-0 left-0 w-1/2">{photo}</div>
           <div className={cn("absolute inset-y-0 right-0 flex w-1/2 flex-col justify-center p-12 pb-24 text-primary-foreground", p.main)}>
             <div className="mb-8">{selo}</div>
-            <div className="[&_h2]:text-[64px] [&_p]:text-[30px]">{title}{text}</div>
+            <div>{mkTitle(64 * (F.upper ? 1.15 : 1))}{mkText(30)}</div>
           </div>
           <div className="text-primary-foreground">{footer}</div>
         </>
@@ -460,6 +547,136 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height }: {
           </div>
           <div className={cn("absolute inset-x-0 bottom-0 h-4", p.main)} />
           <div className="text-tinta">{footer}</div>
+        </>
+      )}
+      {modelo === "revista-pop" && (
+        <>
+          <div className="absolute inset-0">{photo}</div>
+          <div className={cn("absolute inset-x-0 top-0 flex items-end justify-between px-12 pb-4 pt-10", p.main)}>
+            <p className="font-display text-[110px] leading-none text-primary-foreground">Entre o Hype</p>
+            <p className="pb-3 text-[24px] font-black uppercase text-tinta">nº {String(index + 1).padStart(2, "0")}</p>
+          </div>
+          <div className="absolute left-12 top-[230px] flex flex-col gap-3">
+            {selo}
+            <span className="w-fit bg-background px-4 py-1 text-[26px] font-black uppercase text-tinta">especial</span>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-tinta to-transparent p-14 pb-28 pt-40 text-primary-foreground">{title}{text}</div>
+          <div className="absolute bottom-10 left-12 flex h-16 items-end gap-[3px] bg-background p-2">
+            {[3,1,2,1,3,2,1,1,3,1,2,3,1,2].map((w, i) => <span key={i} className="h-full bg-tinta" style={{ width: w * 2 }} />)}
+          </div>
+          <div className="text-primary-foreground">{footer}</div>
+        </>
+      )}
+      {modelo === "revista-indie" && (
+        <>
+          <div className="absolute inset-0 flex flex-col bg-background p-12 pb-24 text-tinta">
+            <div className="flex items-baseline justify-between border-b-4 border-tinta pb-4">
+              <p className="font-display text-[64px] leading-none">Entre o Hype</p>
+              <p className="text-[22px] font-bold uppercase tracking-[0.3em]">{tag}</p>
+            </div>
+            <div className="mt-8 min-h-0 flex-1 overflow-hidden">{photo}</div>
+            <div className="mt-8">{mkTitle(tituloBase * 0.7)}{mkText(30)}</div>
+          </div>
+          <div className={cn("absolute right-0 top-0 h-full w-4", p.main)} />
+          <div className="text-tinta">{footer}</div>
+        </>
+      )}
+      {modelo === "revista-tabloide" && (
+        <>
+          <div className="absolute inset-0">{photo}</div>
+          <div className="absolute inset-0 bg-tinta/25" />
+          <p className={cn("absolute left-10 top-8 font-display text-[130px] leading-none [text-shadow:0_6px_0_rgb(0_0_0/0.35)]", p.accentText)}>Entre o Hype</p>
+          <div className={cn("absolute right-10 top-[200px] flex h-56 w-56 rotate-12 items-center justify-center rounded-full text-center text-[40px] font-black uppercase leading-none text-tinta shadow-2xl", p.accent)}>bomba!</div>
+          <div className="absolute inset-x-10 bottom-28 text-primary-foreground">
+            <div className={cn("-rotate-2 px-8 py-6 shadow-2xl", p.main)}>{title}</div>
+            {slide.text && <div className="ml-10 mt-4 inline-block rotate-1 bg-background px-6 py-3 text-tinta">{mkText(32)}</div>}
+          </div>
+          <div className="text-primary-foreground">{footer}</div>
+        </>
+      )}
+      {modelo === "dividido-horizontal" && (
+        <>
+          <div className="absolute inset-x-0 top-0" style={{ height: height * 0.5 }}>{photo}</div>
+          <div className={cn("absolute inset-x-0 h-3", p.accent)} style={{ top: height * 0.5 }} />
+          <div className="absolute inset-x-0 bottom-0 flex flex-col justify-center bg-background p-14 pb-24 text-tinta" style={{ top: height * 0.5 + 12 }}>
+            <div className="mb-6">{selo}</div>
+            {title}{text}
+          </div>
+          <div className="text-tinta">{footer}</div>
+        </>
+      )}
+      {modelo === "dividido-diagonal" && (
+        <>
+          <div className="absolute inset-0">{photo}</div>
+          <div className={cn("absolute inset-0", p.main)} style={{ clipPath: "polygon(0 58%, 100% 40%, 100% 100%, 0 100%)" }} />
+          <div className={cn("absolute inset-0", p.accent)} style={{ clipPath: "polygon(0 56%, 100% 38%, 100% 40%, 0 58%)" }} />
+          <div className="absolute inset-x-0 bottom-0 p-14 pb-24 text-primary-foreground" style={{ top: height * 0.6 }}>
+            <div className="mb-6">{selo}</div>
+            {title}{text}
+          </div>
+          <div className="text-primary-foreground">{footer}</div>
+        </>
+      )}
+      {modelo === "dividido-versus" && (
+        <>
+          <div className="absolute inset-x-0 top-0" style={{ height: height * 0.45 }}>{photo}</div>
+          <div className="absolute inset-x-0 bottom-0 grid grid-cols-2" style={{ top: height * 0.45 }}>
+            <div className={cn("flex flex-col p-10 pb-24 text-primary-foreground", p.main)}>
+              <p className="font-display text-[72px] leading-none">Hype</p>
+              <div className="mt-4">{mkTitle(54)}</div>
+            </div>
+            <div className={cn("flex flex-col p-10 pb-24 text-tinta", p.accent)}>
+              <p className="font-display text-[72px] leading-none">Crítica</p>
+              <p className="mt-4 font-bold leading-tight" style={{ fontFamily: F.body, fontSize: 44 * aj.textoEscala, textAlign: aj.alinhamento }}>{slide.nota || slide.text || "O outro lado"}</p>
+            </div>
+          </div>
+          <div className="absolute left-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background font-display text-[48px] text-tinta shadow-2xl" style={{ top: height * 0.45 }}>x</div>
+          <div className="text-tinta">{footer}</div>
+        </>
+      )}
+      {modelo === "critica-nota" && (
+        <>
+          <div className="absolute inset-0 flex flex-col bg-background p-14 pb-24 text-tinta">
+            <div>{selo}</div>
+            <div className="mt-8 flex min-h-0 flex-1 gap-8">
+              <div className="min-h-0 w-[55%] overflow-hidden rounded-[32px]">{photo}</div>
+              <div className="flex flex-1 flex-col items-center justify-center">
+                <p className={cn("font-display text-[200px] leading-none", p.mainText)}>{nota}</p>
+                <p className="text-[28px] font-bold uppercase tracking-[0.3em]">nota</p>
+              </div>
+            </div>
+            <div className="mt-8">{title}{text}</div>
+          </div>
+          <div className={cn("absolute inset-x-0 bottom-0 h-4", p.main)} />
+          <div className="text-tinta">{footer}</div>
+        </>
+      )}
+      {modelo === "critica-veredito" && (
+        <>
+          <div className="absolute inset-x-0 top-0" style={{ height: height * 0.5 }}>{photo}</div>
+          <div className="absolute inset-x-0 bottom-0 flex flex-col bg-background p-14 pb-24 text-tinta" style={{ top: height * 0.5 }}>
+            <div className="flex items-center justify-between text-[28px] font-black uppercase"><span className={p.mainText}>Hype</span><span>Crítica</span></div>
+            <div className="relative mt-3 h-8 rounded-full bg-muted">
+              <div className={cn("absolute inset-y-0 left-0 rounded-full", p.main)} style={{ width: `${notaNum * 10}%` }} />
+              <div className={cn("absolute -top-4 h-16 w-16 -translate-x-1/2 rounded-full border-8 border-background shadow-lg", p.accent)} style={{ left: `${notaNum * 10}%` }} />
+            </div>
+            <div className="mt-10">{mkTitle(tituloBase * 0.8)}{mkText(32)}</div>
+          </div>
+          <div className="text-tinta">{footer}</div>
+        </>
+      )}
+      {modelo === "critica-citacao" && (
+        <>
+          <div className={cn("absolute inset-0", p.main)} />
+          <div className="absolute inset-0 flex flex-col p-16 pb-24 text-primary-foreground">
+            <p className={cn("font-display text-[260px] leading-[0.6]", p.accentText)}>“</p>
+            <div className="mt-6">{title}</div>
+            <div className="mt-auto flex items-center gap-6">
+              <div className="h-40 w-40 shrink-0 overflow-hidden rounded-full border-8 border-background">{photo}</div>
+              <div>{selo}{mkText(30)}</div>
+            </div>
+          </div>
+          <div className="text-primary-foreground">{footer}</div>
         </>
       )}
     </div>

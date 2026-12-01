@@ -4,3 +4,4 @@
 - [x] 3. Google Agenda + Cronograma (dia/semana/mês)
 - [ ] 4. Ideias da Love ligadas ao cronograma
 - [x] 5. Estúdio de posts (fotos TMDB; busca web/X ainda pendente, marca d'água opcional, modelos de direção de arte)
+- [ ] Estúdio: dominância invertida, novas fontes e carrosséis fotográficos com texto arrastável.

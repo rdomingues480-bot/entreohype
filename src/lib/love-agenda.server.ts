@@ -203,7 +203,7 @@ export async function analyzeEvents(supabase: Db, items: LoveItem[], opts: { ret
       return [{ signature: b.sig, title: b.title.slice(0, 300), editoria: a.editoria, contexto: a.contexto.slice(0, 400) || null, pesquisado: a.pesquisado, updated_at: new Date().toISOString() }];
     });
     if (rows.length) {
-      const { error } = await supabase.from("event_insights").upsert(rows, { onConflict: "signature" });
+      const { error } = await supabaseAdmin.from("event_insights").upsert(rows, { onConflict: "signature" });
       if (error) throw new Error(error.message);
       for (const r of rows) known.set(r.signature, { editoria: r.editoria, contexto: r.contexto, pesquisado: r.pesquisado });
     }

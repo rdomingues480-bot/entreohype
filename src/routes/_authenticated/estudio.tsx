@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { toast } from "sonner";
-import { Download, ImageIcon, Loader2, Plus, Search, Trash2, User, Film, Tv, ArrowLeft } from "lucide-react";
+import { Download, ImageIcon, Loader2, Plus, Search, Trash2, User, Film, Tv, ArrowLeft, RotateCcw, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { getPhotos, searchPhotos } from "@/lib/tmdb.functions";
 import { searchWebPhotos, type WebPhoto } from "@/lib/web-photos.functions";
 import { cn } from "@/lib/utils";
+import { PhotoCarouselArt, type PhotoTextSettings } from "@/components/PhotoCarouselArt";
+import { PHOTO_MODELS, isPhotoModel, type PhotoModel } from "@/lib/studio-layout";
 
 export const Route = createFileRoute("/_authenticated/estudio")({
   head: () => ({
@@ -30,30 +32,39 @@ export const Route = createFileRoute("/_authenticated/estudio")({
 type Kind = "movie" | "tv" | "person";
 type Result = { id: number; kind: Kind; name: string; detail: string | null; image: string | null };
 type Photo = { path: string; kind: string; width: number; height: number };
-type Slide = { image: string | null; title: string; text: string; nota?: string };
+type Slide = { image: string | null; title: string; text: string; nota?: string; photoText?: PhotoTextSettings };
 type Modelo = "manchete" | "faixa" | "moldura" | "revista" | "polaroid" | "dividido" | "letreiro" | "minimal"
   | "revista-pop" | "revista-indie" | "revista-tabloide" | "dividido-horizontal" | "dividido-diagonal" | "dividido-versus"
-  | "critica-nota" | "critica-veredito" | "critica-citacao";
-type Fonte = "marca" | "hype" | "editorial" | "letreiro";
-const FONTES: Record<Fonte, { label: string; title: string; body: string; upper: boolean }> = {
+  | "critica-nota" | "critica-veredito" | "critica-citacao" | PhotoModel;
+type Fonte = "marca" | "hype" | "editorial" | "letreiro" | "poppins" | "montserrat" | "spartan" | "oswald" | "archivo" | "serif";
+const FONTES: Record<Fonte, { label: string; title: string; body: string; upper: boolean; weight?: number }> = {
   marca: { label: "Clássico / Marca", title: "Shrikhand, serif", body: "'DM Sans', sans-serif", upper: false },
   hype: { label: "Hype / Manchete", title: "Anton, sans-serif", body: "'Plus Jakarta Sans', sans-serif", upper: true },
   editorial: { label: "Editorial Pop", title: "Syne, sans-serif", body: "'Plus Jakarta Sans', sans-serif", upper: false },
   letreiro: { label: "Letreiro", title: "'Bebas Neue', sans-serif", body: "'DM Sans', sans-serif", upper: true },
+  poppins: { label: "Poppins", title: "'Poppins', sans-serif", body: "'Poppins', sans-serif", upper: false, weight: 700 },
+  montserrat: { label: "Montserrat", title: "'Montserrat', sans-serif", body: "'Montserrat', sans-serif", upper: false, weight: 800 },
+  spartan: { label: "League Spartan", title: "'League Spartan', sans-serif", body: "'Plus Jakarta Sans', sans-serif", upper: false, weight: 700 },
+  oswald: { label: "Oswald", title: "'Oswald', sans-serif", body: "'DM Sans', sans-serif", upper: true, weight: 600 },
+  archivo: { label: "Archivo", title: "'Archivo', sans-serif", body: "'Archivo', sans-serif", upper: false, weight: 700 },
+  serif: { label: "DM Serif Display", title: "'DM Serif Display', serif", body: "'Plus Jakarta Sans', sans-serif", upper: false },
 };
 type Ajustes = { fonte: Fonte; tituloEscala: number; textoEscala: number; alinhamento: "left" | "center" | "right"; caixaAlta: boolean };
 type Formato = "retrato" | "quadrado" | "stories" | "paisagem";
 const FORMATOS: Record<Formato, { label: string; h: number }> = {
   retrato: { label: "Feed 4:5", h: 1350 }, quadrado: { label: "Quadrado 1:1", h: 1080 }, stories: { label: "Stories/Reels 9:16", h: 1920 }, paisagem: { label: "Capa/X 16:9", h: 608 },
 };
-type Paleta = "oficial" | "musica";
+type Paleta = "oficial" | "musica" | "amarelo" | "turquesa";
 
 const IMG = (path: string, size = "w342") => (path.startsWith("http") ? path : `https://image.tmdb.org/t/p/${size}${path}`);
 const PALETAS: Record<Paleta, { label: string; main: string; accent: string; mainText: string; accentText: string; tag: string }> = {
   oficial: { label: "Laranja + amarelo", main: "bg-primary", accent: "bg-amarelo", mainText: "text-primary", accentText: "text-amarelo", tag: "Cinema & Séries" },
   musica: { label: "Magenta + turquesa", main: "bg-magenta", accent: "bg-turquesa", mainText: "text-magenta", accentText: "text-turquesa", tag: "Música" },
+  amarelo: { label: "Amarelo + laranja", main: "bg-amarelo", accent: "bg-primary", mainText: "text-amarelo", accentText: "text-primary", tag: "Cinema & Séries" },
+  turquesa: { label: "Turquesa + magenta", main: "bg-turquesa", accent: "bg-magenta", mainText: "text-turquesa", accentText: "text-magenta", tag: "Música" },
 };
 const MODELOS: { id: Modelo; label: string; hint: string }[] = [
+  ...PHOTO_MODELS,
   { id: "manchete", label: "Manchete", hint: "Foto inteira, título por cima" },
   { id: "faixa", label: "Faixa", hint: "Foto em cima, bloco de cor embaixo" },
   { id: "moldura", label: "Moldura", hint: "Fundo colorido, foto emoldurada" },
@@ -73,6 +84,7 @@ const MODELOS: { id: Modelo; label: string; hint: string }[] = [
   { id: "critica-citacao", label: "Citação", hint: "Frase grande em fundo de cor" },
 ];
 const FAMILIAS: { label: string; ids: Modelo[] }[] = [
+  { label: "Carrosséis fotográficos", ids: PHOTO_MODELS.map((m) => m.id) },
   { label: "Clássicos", ids: ["manchete", "faixa", "moldura", "polaroid", "letreiro"] },
   { label: "Capa de revista", ids: ["revista", "revista-pop", "revista-indie", "revista-tabloide"] },
   { label: "Dividido", ids: ["dividido", "dividido-horizontal", "dividido-diagonal", "dividido-versus"] },
@@ -106,9 +118,19 @@ function Estudio() {
   const setA = (patch: Partial<Ajustes>) => setAj((a) => ({ ...a, ...patch }));
   const [exporting, setExporting] = useState(false);
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+  useEffect(() => {
+    const node = previewRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => { if (entry) setScale(entry.contentRect.width / 1080); });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
-  const slide = slides[current] ?? slides[0]!;
+  const slide = slides[current] ?? { image: null, title: "", text: "" };
   const update = (patch: Partial<Slide>) => setSlides((s) => s.map((x, i) => (i === current ? { ...x, ...patch } : x)));
+  const updatePhotoText = (patch: PhotoTextSettings) => update({ photoText: { ...slide.photoText, ...patch } });
 
   async function runSearch() {
     const queries = citados.split(/[,;\n]/).map((q) => q.trim()).filter(Boolean).slice(0, 6);
@@ -154,6 +176,7 @@ function Estudio() {
   async function download() {
     setExporting(true);
     try {
+      await document.fonts.ready;
       for (let i = 0; i < slides.length; i++) {
         const node = refs.current[i];
         if (!node) continue;
@@ -173,7 +196,6 @@ function Estudio() {
   }
 
   const H = FORMATOS[formato].h;
-  const scale = formato === "stories" ? 0.3 : 0.4;
 
   return (
     <div className="space-y-6">
@@ -264,19 +286,19 @@ function Estudio() {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_auto]">
-        <section className="space-y-5 rounded-3xl border bg-card p-5">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,432px)]">
+        <section className="min-w-0 space-y-5 border-t pt-5">
           <div>
             <p className="mb-2 font-semibold">Direção de arte ({MODELOS.length} modelos para testar)</p>
             {FAMILIAS.map((f) => (
               <div key={f.label} className="mb-3">
                 <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">{f.label}</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {f.ids.map((id) => MODELOS.find((m) => m.id === id)!).map((m) => (
-                    <button key={m.id} onClick={() => setModelo(m.id)} className={cn("rounded-2xl border-2 p-3 text-left", modelo === m.id ? "border-primary bg-accent" : "border-border")}>
+                  {MODELOS.filter((m) => f.ids.includes(m.id)).map((m) => (
+                    <Button variant="outline" key={m.id} aria-pressed={modelo === m.id} onClick={() => { setModelo(m.id); if (isPhotoModel(m.id)) { setA({ fonte: "montserrat", caixaAlta: false }); setSlides((s) => s.map(({ photoText, ...rest }) => ({ ...rest, photoText: { ...(photoText ?? {}), titlePosition: PHOTO_MODELS.find((p) => p.id === m.id)?.title ?? { x: 6, y: 68 }, textPosition: PHOTO_MODELS.find((p) => p.id === m.id)?.text ?? { x: 6, y: 83 } } }))); } }} className={cn("h-auto min-h-24 flex-col items-start whitespace-normal rounded-lg border-2 p-3 text-left", modelo === m.id ? "border-primary bg-accent" : "border-border")}>
                       <p className="font-semibold">{m.label}</p>
                       <p className="text-xs text-muted-foreground">{m.hint}</p>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -291,10 +313,10 @@ function Estudio() {
               <p className="mb-2 text-sm font-semibold">Estilo de fonte</p>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(FONTES) as Fonte[]).map((f) => (
-                  <button key={f} onClick={() => setA({ fonte: f, caixaAlta: FONTES[f].upper })} style={{ fontFamily: FONTES[f].title }}
-                    className={cn("rounded-full border-2 px-3 py-1.5 text-sm", aj.fonte === f ? "border-foreground" : "border-border")}>
+                  <Button variant="outline" key={f} aria-pressed={aj.fonte === f} onClick={() => setA({ fonte: f, caixaAlta: FONTES[f].upper })} style={{ fontFamily: FONTES[f].title }}
+                    className={cn("rounded-lg border-2 px-3 py-1.5 text-sm", aj.fonte === f ? "border-foreground" : "border-border")}>
                     {FONTES[f].label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -310,8 +332,8 @@ function Estudio() {
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex gap-1">
-                {([["left", "Esquerda"], ["center", "Centro"], ["right", "Direita"]] as const).map(([v, l]) => (
-                  <button key={v} onClick={() => setA({ alinhamento: v })} className={cn("rounded-full border-2 px-3 py-1 text-sm", aj.alinhamento === v ? "border-foreground" : "border-border")}>{l}</button>
+                {([["left", "Esquerda", AlignLeft], ["center", "Centro", AlignCenter], ["right", "Direita", AlignRight]] as const).map(([v, l, Icon]) => (
+                  <Button variant="outline" size="icon" aria-label={l} title={l} aria-pressed={aj.alinhamento === v} key={v} onClick={() => setA({ alinhamento: v })} className={cn("border-2", aj.alinhamento === v ? "border-foreground" : "border-border")}><Icon className="h-4 w-4" /></Button>
                 ))}
               </div>
               <div className="flex items-center gap-2">
@@ -320,16 +342,28 @@ function Estudio() {
               </div>
             </div>
           </div>
+          {isPhotoModel(modelo) && <div className="space-y-3 border-t pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-semibold">Texto livre · slide {current + 1}</p>
+              <Button variant="ghost" size="icon" aria-label="Restaurar posições do texto" title="Restaurar posições do texto" onClick={() => { const { titlePosition: _title, textPosition: _text, ...rest } = slide.photoText ?? {}; update({ photoText: rest }); }}><RotateCcw className="h-4 w-4" /></Button>
+            </div>
+            <Label htmlFor="text-width">Largura das caixas ({slide.photoText?.textWidth ?? (modelo === "foto-lateral" ? 32 : 82)}%)</Label>
+            <input id="text-width" type="range" min={20} max={90} value={slide.photoText?.textWidth ?? (modelo === "foto-lateral" ? 32 : 82)} onChange={(e) => updatePhotoText({ textWidth: Number(e.target.value) })} className="w-full accent-[var(--primary)]" />
+            <div className="flex flex-wrap gap-4">
+              <div><p className="mb-2 text-sm font-semibold">Cor do texto</p><div className="flex flex-wrap gap-1">{([['auto', 'Automática'], ['light', 'Claro'], ['dark', 'Escuro']] as const).map(([value, label]) => <Button key={value} variant={(slide.photoText?.textTone ?? "auto") === value ? "secondary" : "outline"} size="sm" onClick={() => updatePhotoText({ textTone: value })}>{label}</Button>)}</div></div>
+              <div><p className="mb-2 text-sm font-semibold">Fundo do texto</p><div className="flex flex-wrap gap-1">{([['none', 'Sem fundo'], ['paper', 'Branco'], ['color', 'Cor principal']] as const).map(([value, label]) => <Button key={value} variant={(slide.photoText?.textBacking ?? (modelo === "foto-marcador" ? "color" : "none")) === value ? "secondary" : "outline"} size="sm" onClick={() => updatePhotoText({ textBacking: value })}>{label}</Button>)}</div></div>
+            </div>
+          </div>}
           <div className="flex flex-wrap gap-4">
             <div>
               <p className="mb-2 text-sm font-semibold">Cores</p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {(Object.keys(PALETAS) as Paleta[]).map((p) => (
-                  <button key={p} onClick={() => { setPaleta(p); setTag(PALETAS[p].tag); }} className={cn("flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-sm", paleta === p ? "border-foreground" : "border-border")}>
+                  <Button variant="outline" key={p} aria-pressed={paleta === p} onClick={() => { setPaleta(p); setTag(PALETAS[p].tag); }} className={cn("flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-sm", paleta === p ? "border-foreground" : "border-border")}>
                     <span className={cn("h-4 w-4 rounded-full", PALETAS[p].main)} />
                     <span className={cn("-ml-3 h-4 w-4 rounded-full", PALETAS[p].accent)} />
                     {PALETAS[p].label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -403,9 +437,9 @@ function Estudio() {
 
         <section className="lg:sticky lg:top-24 lg:self-start">
           <p className="mb-2 text-sm font-semibold text-muted-foreground">Prévia do slide {current + 1}</p>
-          <div className="overflow-hidden rounded-2xl shadow-lg" style={{ width: 1080 * scale, height: H * scale }}>
+          <div ref={previewRef} data-testid="studio-preview" className="w-full max-w-[432px] overflow-hidden rounded-lg shadow-lg" style={{ aspectRatio: `1080 / ${H}` }}>
             <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-              <SlideArt slide={slide} index={current} total={slides.length} modelo={modelo} paleta={paleta} tag={tag} marca={marca} height={H} aj={aj} />
+              <SlideArt slide={slide} index={current} total={slides.length} modelo={modelo} paleta={paleta} tag={tag} marca={marca} height={H} aj={aj} onPhotoTextChange={updatePhotoText} />
             </div>
           </div>
         </section>
@@ -423,7 +457,7 @@ function Estudio() {
   );
 }
 
-function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj }: { slide: Slide; index: number; total: number; modelo: Modelo; paleta: Paleta; tag: string; marca: boolean; height: number; aj: Ajustes }) {
+function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj, onPhotoTextChange }: { slide: Slide; index: number; total: number; modelo: Modelo; paleta: Paleta; tag: string; marca: boolean; height: number; aj: Ajustes; onPhotoTextChange?: (patch: PhotoTextSettings) => void }) {
   const F = FONTES[aj.fonte];
   const p = PALETAS[paleta];
   const cover = index === 0;
@@ -434,7 +468,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj 
   );
   const tituloBase = (cover ? 92 : 68) * (F.upper ? 1.15 : 1);
   const mkTitle = (base = tituloBase) => (
-    <h2 className="leading-[1.02]" style={{ fontFamily: F.title, fontSize: base * aj.tituloEscala, textAlign: aj.alinhamento, textTransform: aj.caixaAlta ? "uppercase" : "none", fontWeight: aj.fonte === "editorial" ? 800 : 400 }}>
+    <h2 className="leading-[1.02]" style={{ fontFamily: F.title, fontSize: base * aj.tituloEscala, textAlign: aj.alinhamento, textTransform: aj.caixaAlta ? "uppercase" : "none", fontWeight: F.weight ?? (aj.fonte === "editorial" ? 800 : 400), letterSpacing: 0 }}>
       {slide.title || (cover ? "Sua manchete aqui" : "")}
     </h2>
   );
@@ -453,6 +487,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj 
 
   return (
     <div className="relative overflow-hidden bg-background font-sans" style={{ width: 1080, height }}>
+      {isPhotoModel(modelo) && <PhotoCarouselArt model={modelo} photo={photo} title={slide.title} text={slide.text} height={height} main={p.main} accent={p.accent} tag={tag} footer={footer} font={{ title: F.title, body: F.body, weight: F.weight ?? (aj.fonte === "editorial" ? 800 : 400) }} titleScale={aj.tituloEscala} textScale={aj.textoEscala} align={aj.alinhamento} upper={aj.caixaAlta} settings={slide.photoText ?? {}} {...(onPhotoTextChange ? { onChange: onPhotoTextChange } : {})} />}
       {modelo === "manchete" && (
         <>
           <div className="absolute inset-0">{photo}</div>

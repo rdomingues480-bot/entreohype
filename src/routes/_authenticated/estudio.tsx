@@ -286,7 +286,7 @@ function Estudio() {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,432px)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,432px)]">
         <section className="min-w-0 space-y-5 border-t pt-5">
           <div>
             <p className="mb-2 font-semibold">Direção de arte ({MODELOS.length} modelos para testar)</p>
@@ -435,7 +435,7 @@ function Estudio() {
           </Button>
         </section>
 
-        <section className="lg:sticky lg:top-24 lg:self-start">
+        <section className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <p className="mb-2 text-sm font-semibold text-muted-foreground">Prévia do slide {current + 1}</p>
           <div ref={previewRef} data-testid="studio-preview" className="w-full max-w-[432px] overflow-hidden rounded-lg shadow-lg" style={{ aspectRatio: `1080 / ${H}` }}>
             <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
@@ -460,6 +460,7 @@ function Estudio() {
 function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj, onPhotoTextChange }: { slide: Slide; index: number; total: number; modelo: Modelo; paleta: Paleta; tag: string; marca: boolean; height: number; aj: Ajustes; onPhotoTextChange?: (patch: PhotoTextSettings) => void }) {
   const F = FONTES[aj.fonte];
   const p = PALETAS[paleta];
+  const mainForeground = paleta === "amarelo" || paleta === "turquesa" ? "text-tinta" : "text-primary-foreground";
   const cover = index === 0;
   const photo = slide.image ? (
     <img src={IMG(slide.image, "original")} crossOrigin="anonymous" alt="" className="h-full w-full object-cover" />
@@ -503,7 +504,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
       {modelo === "faixa" && (
         <>
           <div className="absolute inset-x-0 top-0" style={{ height: height * 0.6 }}>{photo}</div>
-          <div className={cn("absolute inset-x-0 bottom-0 p-16 pb-24 text-primary-foreground", p.main)} style={{ top: height * 0.6 }}>
+          <div className={cn("absolute inset-x-0 bottom-0 p-16 pb-24", mainForeground, p.main)} style={{ top: height * 0.6 }}>
             <div className="-mt-[100px] mb-8">{selo}</div>
             {title}
             {text}
@@ -514,7 +515,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
       {modelo === "moldura" && (
         <>
           <div className={cn("absolute inset-0", p.main)} />
-          <div className="absolute inset-0 flex flex-col p-14 pb-24 text-primary-foreground">
+          <div className={cn("absolute inset-0 flex flex-col p-14 pb-24", mainForeground)}>
             <div className="flex items-start justify-between gap-6">{selo}</div>
             <div className="mt-8 min-h-0 flex-1 overflow-hidden rounded-[48px] border-[14px] border-background shadow-2xl">{photo}</div>
             <div className="mt-10">{title}{text}</div>
@@ -554,7 +555,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
       {modelo === "dividido" && (
         <>
           <div className="absolute inset-y-0 left-0 w-1/2">{photo}</div>
-          <div className={cn("absolute inset-y-0 right-0 flex w-1/2 flex-col justify-center p-12 pb-24 text-primary-foreground", p.main)}>
+          <div className={cn("absolute inset-y-0 right-0 flex w-1/2 flex-col justify-center p-12 pb-24", mainForeground, p.main)}>
             <div className="mb-8">{selo}</div>
             <div>{mkTitle(64 * (F.upper ? 1.15 : 1))}{mkText(30)}</div>
           </div>
@@ -566,7 +567,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
           <div className={cn("absolute inset-0", p.main)} />
           <p className={cn("absolute inset-x-0 top-10 break-words px-8 text-center font-display text-[190px] uppercase leading-[0.85] opacity-90", p.accentText)}>{slide.title.split(" ").slice(0, 3).join(" ") || "Hype"}</p>
           <div className="absolute inset-x-24 bottom-[30%] top-[30%] overflow-hidden rounded-t-full border-[10px] border-background shadow-2xl">{photo}</div>
-          <div className="absolute inset-x-0 bottom-0 p-14 pb-24 text-center text-primary-foreground">
+          <div className={cn("absolute inset-x-0 bottom-0 p-14 pb-24 text-center", mainForeground)}>
             <div className="mb-4">{selo}</div>
             {text ?? <p className="text-[40px] font-semibold">{slide.title}</p>}
           </div>
@@ -588,7 +589,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
         <>
           <div className="absolute inset-0">{photo}</div>
           <div className={cn("absolute inset-x-0 top-0 flex items-end justify-between px-12 pb-4 pt-10", p.main)}>
-            <p className="font-display text-[110px] leading-none text-primary-foreground">Entre o Hype</p>
+            <p className={cn("font-display text-[110px] leading-none", mainForeground)}>Entre o Hype</p>
             <p className="pb-3 text-[24px] font-black uppercase text-tinta">nº {String(index + 1).padStart(2, "0")}</p>
           </div>
           <div className="absolute left-12 top-[230px] flex flex-col gap-3">
@@ -623,7 +624,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
           <p className={cn("absolute left-10 top-8 font-display text-[130px] leading-none [text-shadow:0_6px_0_rgb(0_0_0/0.35)]", p.accentText)}>Entre o Hype</p>
           <div className={cn("absolute right-10 top-[200px] flex h-56 w-56 rotate-12 items-center justify-center rounded-full text-center text-[40px] font-black uppercase leading-none text-tinta shadow-2xl", p.accent)}>bomba!</div>
           <div className="absolute inset-x-10 bottom-28 text-primary-foreground">
-            <div className={cn("-rotate-2 px-8 py-6 shadow-2xl", p.main)}>{title}</div>
+            <div className={cn("-rotate-2 px-8 py-6 shadow-2xl", p.main, mainForeground)}>{title}</div>
             {slide.text && <div className="ml-10 mt-4 inline-block rotate-1 bg-background px-6 py-3 text-tinta">{mkText(32)}</div>}
           </div>
           <div className="text-primary-foreground">{footer}</div>
@@ -645,7 +646,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
           <div className="absolute inset-0">{photo}</div>
           <div className={cn("absolute inset-0", p.main)} style={{ clipPath: "polygon(0 58%, 100% 40%, 100% 100%, 0 100%)" }} />
           <div className={cn("absolute inset-0", p.accent)} style={{ clipPath: "polygon(0 56%, 100% 38%, 100% 40%, 0 58%)" }} />
-          <div className="absolute inset-x-0 bottom-0 p-14 pb-24 text-primary-foreground" style={{ top: height * 0.6 }}>
+          <div className={cn("absolute inset-x-0 bottom-0 p-14 pb-24", mainForeground)} style={{ top: height * 0.6 }}>
             <div className="mb-6">{selo}</div>
             {title}{text}
           </div>
@@ -656,7 +657,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
         <>
           <div className="absolute inset-x-0 top-0" style={{ height: height * 0.45 }}>{photo}</div>
           <div className="absolute inset-x-0 bottom-0 grid grid-cols-2" style={{ top: height * 0.45 }}>
-            <div className={cn("flex flex-col p-10 pb-24 text-primary-foreground", p.main)}>
+            <div className={cn("flex flex-col p-10 pb-24", mainForeground, p.main)}>
               <p className="font-display text-[72px] leading-none">Hype</p>
               <div className="mt-4">{mkTitle(54)}</div>
             </div>
@@ -703,7 +704,7 @@ function SlideArt({ slide, index, total, modelo, paleta, tag, marca, height, aj,
       {modelo === "critica-citacao" && (
         <>
           <div className={cn("absolute inset-0", p.main)} />
-          <div className="absolute inset-0 flex flex-col p-16 pb-24 text-primary-foreground">
+          <div className={cn("absolute inset-0 flex flex-col p-16 pb-24", mainForeground)}>
             <p className={cn("font-display text-[260px] leading-[0.6]", p.accentText)}>“</p>
             <div className="mt-6">{title}</div>
             <div className="mt-auto flex items-center gap-6">

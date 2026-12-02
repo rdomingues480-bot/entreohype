@@ -86,7 +86,7 @@ export function PhotoCarouselArt(props: Props) {
       {model === "foto-lateral" && <><div className="absolute inset-y-0 left-[39%] right-0">{photo}</div><div className={cn("absolute bottom-[5%] left-[36%] top-[5%] w-2", main)} /></>}
       {model === "foto-cantos" && <><div className="absolute inset-0">{photo}</div><div className="absolute inset-0 bg-gradient-to-t from-tinta/90 via-transparent to-transparent" /><div className={cn("absolute left-[5%] top-[5%] h-2 w-20", main)} /><div className={cn("absolute left-[5%] top-[5%] h-20 w-2", main)} /><div className={cn("absolute bottom-[5%] right-[5%] h-2 w-20", accent)} /><div className={cn("absolute bottom-[5%] right-[5%] h-20 w-2", accent)} /></>}
       {model === "foto-marcador" && <div className="absolute inset-0">{photo}</div>}
-      {tag && <span className={cn("absolute left-[6%] top-[4%] max-w-[85%] break-words text-[24px] font-bold uppercase", darkPhoto ? "text-primary-foreground" : "bg-background px-3 py-1 text-tinta")}>{tag}</span>}
+      {tag && <span className={cn("absolute left-[6%] top-[4%] max-w-[85%] break-words text-[24px] font-bold uppercase", darkPhoto ? "text-primary-foreground" : "bg-background px-3 py-1 text-tinta")}>{tag}<span className={cn("mt-1 block h-1 w-12", accent)} /></span>}
       {textBox("titlePosition", props.title, true)}
       {textBox("textPosition", props.text, false)}
       <div className={cn("pointer-events-none", darkPhoto ? "text-primary-foreground" : "text-tinta")}>{footer}</div>

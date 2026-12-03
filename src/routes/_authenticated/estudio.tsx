@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { getPhotos, searchPhotos } from "@/lib/tmdb.functions";
 import { searchWebPhotos, type WebPhoto } from "@/lib/web-photos.functions";
 import { cn } from "@/lib/utils";
+import { SeoPanel } from "@/components/SeoPanel";
 import { PhotoCarouselArt, type PhotoTextSettings } from "@/components/PhotoCarouselArt";
 import { PHOTO_MODELS, isPhotoModel, type PhotoModel } from "@/lib/studio-layout";
 
@@ -444,6 +445,8 @@ function Estudio() {
           </div>
         </section>
       </div>
+
+      <SeoPanel slides={slides} citados={citados} />
 
       {/* Full-size copies used only for exporting the PNGs. */}
       <div aria-hidden className="pointer-events-none fixed -left-[10000px] top-0">

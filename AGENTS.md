@@ -37,3 +37,4 @@ use the editor.
 - Web photo fallback (music/events) uses free Wikimedia Commons in `web-photos.functions.ts`; X connector was declined by the user.
 - TMDB photo search lives in `src/lib/tmdb.server.ts` behind auth-protected server fns in `tmdb.functions.ts`; the key (`TMDB_API_KEY`, v3 key or v4 token) never reaches the browser; Studio exports PNGs in the browser with html-to-image.
 - Photo carousel layouts live in `PhotoCarouselArt` with percentage-based, per-slide text positions from `studio-layout`; preview and PNG export share the same renderer so dragging remains resolution-independent.
+- Love's caption/SEO expert lives in `src/lib/love-seo.server.ts` (server fns in `love-seo.functions.ts`), shown as `SeoPanel` inside Estúdio; it reuses the agenda's Responses provider.

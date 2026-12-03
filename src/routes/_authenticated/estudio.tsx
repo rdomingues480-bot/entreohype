@@ -14,6 +14,7 @@ import { searchWebPhotos, type WebPhoto } from "@/lib/web-photos.functions";
 import { cn } from "@/lib/utils";
 import { SeoPanel } from "@/components/SeoPanel";
 import { PhotoCarouselArt, type PhotoTextSettings } from "@/components/PhotoCarouselArt";
+import { CapCutKit } from "@/components/CapCutKit";
 import { PHOTO_MODELS, isPhotoModel, type PhotoModel } from "@/lib/studio-layout";
 
 export const Route = createFileRoute("/_authenticated/estudio")({
@@ -27,8 +28,31 @@ export const Route = createFileRoute("/_authenticated/estudio")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: Estudio,
+  validateSearch: (search: Record<string, unknown>): { aba?: "video" } => (search["aba"] === "video" ? { aba: "video" } : {}),
+  component: EstudioPage,
 });
+
+function EstudioPage() {
+  const { aba } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap gap-2 rounded-full border bg-card p-1 w-fit" role="tablist" aria-label="Modo do Estúdio">
+        <Button role="tab" aria-selected={!aba} variant={!aba ? "default" : "ghost"} className="rounded-full" onClick={() => navigate({ to: ".", search: {} })}>Posts e carrosséis</Button>
+        <Button role="tab" aria-selected={aba === "video"} variant={aba === "video" ? "default" : "ghost"} className="rounded-full" onClick={() => navigate({ to: ".", search: { aba: "video" } })}>Kit de vídeo (CapCut)</Button>
+      </div>
+      {aba === "video" ? (
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-4xl text-primary">Kit de vídeo para o CapCut</h1>
+            <p className="mt-1 text-muted-foreground">Nomes e funções, molduras de tela dividida, stickers e fundos para tela verde, em PNG pronto para sobrepor.</p>
+          </div>
+          <CapCutKit />
+        </div>
+      ) : <Estudio />}
+    </div>
+  );
+}
 
 type Kind = "movie" | "tv" | "person";
 type Result = { id: number; kind: Kind; name: string; detail: string | null; image: string | null };

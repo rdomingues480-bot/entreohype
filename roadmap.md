@@ -5,3 +5,5 @@
 - [ ] 4. Ideias da Love ligadas ao cronograma
 - [x] 5. Estúdio de posts (fotos TMDB; busca web/X ainda pendente, marca d'água opcional, modelos de direção de arte)
 - [x] Estúdio: dominância invertida, novas fontes e carrosséis fotográficos com texto arrastável.
+
+- [x] Estúdio etapa 2: aba de vídeo com lower thirds, molduras transparentes, stickers e fundos para CapCut.

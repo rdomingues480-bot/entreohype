@@ -38,3 +38,5 @@ use the editor.
 - TMDB photo search lives in `src/lib/tmdb.server.ts` behind auth-protected server fns in `tmdb.functions.ts`; the key (`TMDB_API_KEY`, v3 key or v4 token) never reaches the browser; Studio exports PNGs in the browser with html-to-image.
 - Photo carousel layouts live in `PhotoCarouselArt` with percentage-based, per-slide text positions from `studio-layout`; preview and PNG export share the same renderer so dragging remains resolution-independent.
 - Love's caption/SEO expert lives in `src/lib/love-seo.server.ts` (server fns in `love-seo.functions.ts`), shown as `SeoPanel` inside Estúdio; it reuses the agenda's Responses provider.
+
+- CapCut overlays are client-rendered in `CapCutKit` with the same artwork renderer for preview and transparent PNG export; batch exports serialize canvases into a ZIP to avoid browser multi-download limits and memory spikes.

@@ -20,10 +20,10 @@ import { PHOTO_MODELS, isPhotoModel, type PhotoModel } from "@/lib/studio-layout
 export const Route = createFileRoute("/_authenticated/estudio")({
   head: () => ({
     meta: [
-      { title: "Estúdio de posts — Entre o Hype e a Crítica" },
-      { name: "description", content: "Posts estáticos e carrosséis com fotos dos filmes, séries e pessoas citados." },
-      { property: "og:title", content: "Estúdio de posts — Entre o Hype e a Crítica" },
-      { property: "og:description", content: "Posts estáticos e carrosséis com fotos dos filmes, séries e pessoas citados." },
+      { title: "Estúdio — Posts e kit de vídeo | Entre o Hype e a Crítica" },
+      { name: "description", content: "Posts, carrosséis e kit de vídeo com lower thirds, molduras e stickers para o CapCut." },
+      { property: "og:title", content: "Estúdio — Posts e kit de vídeo | Entre o Hype e a Crítica" },
+      { property: "og:description", content: "Posts, carrosséis e kit de vídeo com lower thirds, molduras e stickers para o CapCut." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,19 +37,20 @@ function EstudioPage() {
   const navigate = Route.useNavigate();
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2 rounded-full border bg-card p-1 w-fit" role="tablist" aria-label="Modo do Estúdio">
-        <Button role="tab" aria-selected={!aba} variant={!aba ? "default" : "ghost"} className="rounded-full" onClick={() => navigate({ to: ".", search: {} })}>Posts e carrosséis</Button>
-        <Button role="tab" aria-selected={aba === "video"} variant={aba === "video" ? "default" : "ghost"} className="rounded-full" onClick={() => navigate({ to: ".", search: { aba: "video" } })}>Kit de vídeo (CapCut)</Button>
+      <div className="flex flex-wrap gap-2 border-b pb-3" role="tablist" aria-label="Modo do Estúdio">
+        <Button role="tab" aria-selected={!aba} variant={!aba ? "default" : "ghost"}  onClick={() => navigate({ to: ".", search: {} })}>Posts e carrosséis</Button>
+        <Button role="tab" aria-selected={aba === "video"} variant={aba === "video" ? "default" : "ghost"}  onClick={() => navigate({ to: ".", search: { aba: "video" } })}>Kit de vídeo (CapCut)</Button>
       </div>
-      {aba === "video" ? (
+      <div hidden={aba !== "video"}>
         <div className="space-y-6">
           <div>
             <h1 className="text-4xl text-primary">Kit de vídeo para o CapCut</h1>
-            <p className="mt-1 text-muted-foreground">Nomes e funções, molduras de tela dividida, stickers e fundos para tela verde, em PNG pronto para sobrepor.</p>
+            
           </div>
           <CapCutKit />
         </div>
-      ) : <Estudio />}
+      </div>
+      <div hidden={aba === "video"}><Estudio /></div>
     </div>
   );
 }

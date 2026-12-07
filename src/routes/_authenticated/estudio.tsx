@@ -15,20 +15,21 @@ import { cn } from "@/lib/utils";
 import { SeoPanel } from "@/components/SeoPanel";
 import { PhotoCarouselArt, type PhotoTextSettings } from "@/components/PhotoCarouselArt";
 import { CapCutKit } from "@/components/CapCutKit";
+import { SubtitleStudio } from "@/components/SubtitleStudio";
 import { PHOTO_MODELS, isPhotoModel, type PhotoModel } from "@/lib/studio-layout";
 
 export const Route = createFileRoute("/_authenticated/estudio")({
   head: () => ({
     meta: [
-      { title: "Estúdio — Posts e kit de vídeo | Entre o Hype e a Crítica" },
-      { name: "description", content: "Posts, carrosséis e kit de vídeo com lower thirds, molduras e stickers para o CapCut." },
-      { property: "og:title", content: "Estúdio — Posts e kit de vídeo | Entre o Hype e a Crítica" },
-      { property: "og:description", content: "Posts, carrosséis e kit de vídeo com lower thirds, molduras e stickers para o CapCut." },
+      { title: "Estúdio — Posts, vídeo e legendas | Entre o Hype e a Crítica" },
+      { name: "description", content: "Posts, kit CapCut e legendas dinâmicas com revisão da Love e destaques aprovados por você." },
+      { property: "og:title", content: "Estúdio — Posts, vídeo e legendas | Entre o Hype e a Crítica" },
+      { property: "og:description", content: "Posts, kit CapCut e legendas dinâmicas com revisão da Love e destaques aprovados por você." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { aba?: "video" } => (search["aba"] === "video" ? { aba: "video" } : {}),
+  validateSearch: (search: Record<string, unknown>): { aba?: "video" | "legendas" } => (search["aba"] === "video" || search["aba"] === "legendas" ? { aba: search["aba"] } : {}),
   component: EstudioPage,
 });
 
@@ -40,6 +41,7 @@ function EstudioPage() {
       <div className="flex flex-wrap gap-2 border-b pb-3" role="tablist" aria-label="Modo do Estúdio">
         <Button role="tab" aria-selected={!aba} variant={!aba ? "default" : "ghost"}  onClick={() => navigate({ to: ".", search: {} })}>Posts e carrosséis</Button>
         <Button role="tab" aria-selected={aba === "video"} variant={aba === "video" ? "default" : "ghost"}  onClick={() => navigate({ to: ".", search: { aba: "video" } })}>Kit de vídeo (CapCut)</Button>
+        <Button role="tab" aria-selected={aba === "legendas"} variant={aba === "legendas" ? "default" : "ghost"} onClick={() => navigate({ to: ".", search: { aba: "legendas" } })}>Legendas dinâmicas</Button>
       </div>
       <div hidden={aba !== "video"}>
         <div className="space-y-6">
@@ -50,7 +52,8 @@ function EstudioPage() {
           <CapCutKit />
         </div>
       </div>
-      <div hidden={aba === "video"}><Estudio /></div>
+      <div hidden={aba !== "legendas"}><SubtitleStudio /></div>
+      <div hidden={!!aba}><Estudio /></div>
     </div>
   );
 }

@@ -40,3 +40,4 @@ use the editor.
 - Love's caption/SEO expert lives in `src/lib/love-seo.server.ts` (server fns in `love-seo.functions.ts`), shown as `SeoPanel` inside Estúdio; it reuses the agenda's Responses provider.
 
 - CapCut overlays are client-rendered in `CapCutKit` with the same artwork renderer for preview and transparent PNG export; batch exports serialize canvases into a ZIP to avoid browser multi-download limits and memory spikes.
+- Video subtitles use the `subtitle` parser, authenticated SDK-backed Love review, and a shared canvas renderer for preview/PNG/local WebM burn-in; only approved emphasis is exported, SRT is plain text, and intra-cue timing is explicitly estimated without audio alignment.

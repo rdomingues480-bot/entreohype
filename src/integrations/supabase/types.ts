@@ -26,6 +26,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           created_at?: string
@@ -77,6 +78,7 @@ export type Database = {
           preview_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           analysis?: Json | null
           caption?: string | null
@@ -138,6 +140,7 @@ export type Database = {
           profile_picture_url: string | null
           username: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           biography?: string | null
@@ -177,6 +180,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contexto?: string | null
           editoria: string
@@ -207,6 +211,7 @@ export type Database = {
           token_expires_at: string | null
           user_token: string | null
         }
+        ComputedFields: never
         Insert: {
           connected_at?: string
           id?: number
@@ -239,6 +244,7 @@ export type Database = {
           locked_until: string | null
           paused_reason: string | null
         }
+        ComputedFields: never
         Insert: {
           job: string
           last_result?: Json | null
@@ -267,6 +273,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string

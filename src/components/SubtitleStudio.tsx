@@ -84,7 +84,7 @@ export function SubtitleStudio() {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <section className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><Label htmlFor="subtitle-source">Legendas do vídeo</Label><Button variant="outline" disabled={lock} onClick={() => srtFile.current?.click()}><Upload /> Importar SRT</Button></div>
-        <input type="file" accept=".srt,.vtt" ref={srtFile} className="hidden" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; if (f.size > 200000) { toast.error('Use um arquivo de até 200 KB.'); return; } setSource(await f.text()); e.target.value = ''; }} />
+        <input type="file" accept=".srt" ref={srtFile} className="hidden" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; if (f.size > 200000) { toast.error('Use um arquivo de até 200 KB.'); return; } setSource(await f.text()); e.target.value = ''; }} />
         <Textarea id="subtitle-source" rows={7} value={source} disabled={lock} onChange={e => setSource(e.target.value)} placeholder="Cole o texto falado ou importe as legendas do CapCut" />
         <Label htmlFor="subtitle-context">Nomes e contexto para a Love</Label><Input id="subtitle-context" value={context} disabled={lock} maxLength={1500} onChange={e => setContext(e.target.value)} placeholder="Ex.: Visionquest, Marvel, Pedro Pascal" />
         <div className="flex flex-wrap items-end gap-4">

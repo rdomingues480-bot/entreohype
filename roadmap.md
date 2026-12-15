@@ -7,4 +7,4 @@
 - [x] Estúdio: dominância invertida, novas fontes e carrosséis fotográficos com texto arrastável.
 
 - [x] Estúdio etapa 2: aba de vídeo com lower thirds, molduras transparentes, stickers e fundos para CapCut.
-- [ ] Legendas dinâmicas: revisão da Love, aprovação de destaques, SRT, PNGs e vídeo legendado.
+- [x] Legendas dinâmicas: revisão da Love, aprovação de destaques, SRT, PNGs e vídeo legendado.

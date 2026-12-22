@@ -49,7 +49,8 @@ export const disconnectInstagram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("instagram_connection").delete().eq("id", 1);
+    const { error } = await supabaseAdmin.from("instagram_connection").delete().eq("id", 1);
+    if (error) throw new Error("Não foi possível desconectar. Tente novamente.");
     return { ok: true };
   });
 
@@ -74,7 +75,8 @@ export const addCreator = createServerFn({ method: "POST" })
       return { ok: true as const, posts };
     } catch (e) {
       const msg = friendlyGraphError(e);
-      await supabaseAdmin.from("creators").delete().eq("id", row.id);
+      // Keep the reference and any previously collected posts when Meta fails.
+      await supabaseAdmin.from("creators").update({ last_error: msg }).eq("id", row.id);
       return { ok: false as const, error: msg };
     }
   });
@@ -87,4 +89,34 @@ export const syncCreatorsNow = createServerFn({ method: "POST" })
     // A manual run clears an earlier pause so the user can retry.
     await supabaseAdmin.from("job_runs").update({ paused_reason: null }).eq("job", "instagram");
     return { result: await syncCreators() };
+  });
+
+export const getCreatorDashboard = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    page: z.number().int().min(1).max(100000),
+    cpage: z.number().int().min(1).max(100000),
+    creator: z.string().uuid().optional(),
+    formato: z.enum(["reels", "carrossel", "foto", "video"]).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const db = context.supabase;
+    let posts = db.from("creator_posts").select("id,creator_id,permalink,formato,caption,preview_url,media_url,media_type,like_count,comments_count,posted_at,creators(username)", { count: "exact" });
+    if (data.creator) posts = posts.eq("creator_id", data.creator);
+    if (data.formato) posts = posts.eq("formato", data.formato);
+    const [creators, publications] = await Promise.all([
+      db.from("creators").select("id,username,name,editoria,active,followers_count,last_synced_at,last_error", { count: "exact" }).order("created_at", { ascending: false }).order("id").range((data.cpage - 1) * 20, data.cpage * 20 - 1),
+      posts.order("posted_at", { ascending: false }).order("id").range((data.page - 1) * 24, data.page * 24 - 1),
+    ]);
+    if (creators.error || publications.error) throw new Error("Não foi possível carregar os criadores. Tente novamente.");
+    return { creators: creators.data ?? [], posts: publications.data ?? [], creatorCount: creators.count ?? 0, postCount: publications.count ?? 0 };
+  });
+
+export const setCreatorActive = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("creators").update({ active: data.active }).eq("id", data.id);
+    if (error) throw new Error("Não foi possível alterar o monitoramento.");
+    return { ok: true };
   });

@@ -20,8 +20,15 @@ export function formatoFromMedia(mediaType: string, productType?: string | null)
 /** Accepts "@user", "user" or an instagram.com profile link and returns the bare username, or null. */
 export function normalizeUsername(input: string): string | null {
   let v = input.trim();
-  const m = v.match(/instagram\.com\/([^/?#\s]+)/i);
-  if (m?.[1]) v = m[1];
+  if (/^https?:\/\//i.test(v) || /^(www\.)?instagram\.com\//i.test(v)) {
+    try {
+      const url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+      if (!["instagram.com", "www.instagram.com"].includes(url.hostname.toLowerCase())) return null;
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (parts.length !== 1 || !parts[0] || ["p", "reel", "reels", "stories", "explore", "accounts"].includes(parts[0].toLowerCase())) return null;
+      v = parts[0];
+    } catch { return null; }
+  }
   v = v.replace(/^@+/, "").toLowerCase();
   return /^[a-z0-9._]{1,30}$/.test(v) ? v : null;
 }

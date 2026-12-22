@@ -3,7 +3,7 @@
 - [ ] 2. Criadores (Instagram via API oficial / entrada externa / link manual) + biblioteca de formatos
 - [x] Tela Criadores: conexão Meta por chave, perfis, pausa de monitoramento, publicações e filtros. Conexão real aguarda a chave do proprietário.
 - [x] Cadastrar os 34 perfis com @ válido enviados pelo proprietário.
-- [ ] Cadastrar Festival Teen: aguarda confirmação do @ exato pelo proprietário.
+- [x] Cadastrar Festival Teen com o @festivalteen confirmado pelo proprietário (35 perfis no total).
 - [x] 3. Google Agenda + Cronograma (dia/semana/mês)
 - [ ] 4. Ideias da Love ligadas ao cronograma
 - [x] 5. Estúdio de posts (fotos TMDB; busca web/X ainda pendente, marca d'água opcional, modelos de direção de arte)

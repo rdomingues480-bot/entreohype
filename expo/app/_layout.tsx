@@ -1,7 +1,10 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { Archivo_600SemiBold, Archivo_800ExtraBold } from "@expo-google-fonts/archivo";
+import { Shrikhand_400Regular } from "@expo-google-fonts/shrikhand";
 import Constants from "expo-constants";
+import { useFonts } from "expo-font";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
@@ -18,6 +21,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { useSession } from "../lib/supabase-auth";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -58,6 +62,8 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const [fontsLoaded, fontsError] = useFonts({ Shrikhand_400Regular, Archivo_600SemiBold, Archivo_800ExtraBold });
+  const { session, loading: sessionLoading } = useSession();
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -72,7 +78,8 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || sessionLoading || (!fontsLoaded && !fontsError)) return null;
+  const signedIn = !!session;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -93,7 +100,15 @@ export default function RootLayout() {
                         headerShown: false,
                         ...platformStackOptions,
                       }}
-                    />
+                    >
+                      {/* The whole app is the team's private panel, so every screen sits behind sign-in. */}
+                      <Stack.Protected guard={signedIn}>
+                        <Stack.Screen name="(tabs)" />
+                      </Stack.Protected>
+                      <Stack.Protected guard={!signedIn}>
+                        <Stack.Screen name="entrar" />
+                      </Stack.Protected>
+                    </Stack>
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />

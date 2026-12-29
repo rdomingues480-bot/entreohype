@@ -13,4 +13,5 @@
 - [x] Legendas dinâmicas: revisão da Love, aprovação de destaques, SRT, PNGs e vídeo legendado.
 
 - [x] Aplicativo de celular (iPhone/Android): login com e-mail e senha da conta do site, telas Hoje, Cronograma e Notícias, ícone da marca.
-- [ ] Aplicativo de celular: entrada com Google (exige também Entrar com a Apple para a App Store) e envio às lojas, quando o proprietário pedir.
+- [x] Aplicativo de celular: entrada com Google na tela de entrada.
+- [ ] Aplicativo de celular: Entrar com a Apple (aguarda o proprietário ligar a Apple com as credenciais da conta de desenvolvedor dele) e envio às lojas.

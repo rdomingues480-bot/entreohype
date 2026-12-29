@@ -2,9 +2,11 @@ import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
+import { lovable, NativeSignInError } from "@/integrations/lovable";
 import { readable } from "@/lib/layout";
 import { signIn } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
@@ -34,6 +36,20 @@ export default function EntrarScreen() {
     }
   };
 
+  const entrarComGoogle = async () => {
+    setEnviando(true);
+    setErro(null);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google");
+      // Closing the browser is not a failure: stay here without a message.
+      if (result.error && !(result.error instanceof NativeSignInError && result.error.code === "cancelled")) {
+        setErro("Não foi possível entrar com o Google. Só as contas da equipe têm acesso.");
+      }
+    } finally {
+      setEnviando(false);
+    }
+  };
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
@@ -47,6 +63,12 @@ export default function EntrarScreen() {
         <Text className="mt-item text-[17px] leading-[22px] text-muted-foreground">Suas pautas e as notícias do dia, com a mesma conta do site.</Text>
 
         <View className="mt-group gap-item">
+          <GoogleSignInButton label="Entrar com Google" disabled={enviando} onPress={() => void entrarComGoogle()} />
+          <View className="flex-row items-center gap-item">
+            <View className="h-px flex-1 bg-border" />
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">ou com e-mail e senha</Text>
+            <View className="h-px flex-1 bg-border" />
+          </View>
           <Input
             accessibilityLabel="E-mail"
             placeholder="E-mail"

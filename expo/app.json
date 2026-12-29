@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "entreohype",
+    "name": "Entre o Hype",
     "slug": "p30467bac56714d58970a594ebba17eb0",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p30467bac56714d58970a594ebba17eb0",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,8 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "android": {
       "package": "app.entreohype.xfvfw2"

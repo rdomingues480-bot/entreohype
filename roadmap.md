@@ -11,3 +11,5 @@
 
 - [x] Estúdio etapa 2: aba de vídeo com lower thirds, molduras transparentes, stickers e fundos para CapCut.
 - [x] Legendas dinâmicas: revisão da Love, aprovação de destaques, SRT, PNGs e vídeo legendado.
+
+- [ ] Aplicativo de celular (iPhone/Android) compartilhando login e conteúdos do site: base, cores e acesso a notícias/pautas prontos; faltam login (aguarda o cliente da conta ser gerado na próxima execução), telas Hoje/Cronograma/Notícias e ícone.

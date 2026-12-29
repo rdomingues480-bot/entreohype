@@ -41,3 +41,4 @@ use the editor.
 
 - CapCut overlays are client-rendered in `CapCutKit` with the same artwork renderer for preview and transparent PNG export; batch exports serialize canvases into a ZIP to avoid browser multi-download limits and memory spikes.
 - Video subtitles use the browser-safe `srt-parser-2` parser, authenticated SDK-backed Love review, and a shared canvas renderer for preview/PNG/local WebM burn-in; only approved emphasis is exported, SRT is plain text, and intra-cue timing is explicitly estimated without audio alignment.
+- The phone app in `expo/` shares the site's Lovable Cloud accounts and data; it reads only through zod operations under `src/routes/api/public/` (generated `expo/lib/api.gen.ts`), and its agenda operation uses Love's cached `event_insights` only, so the phone never triggers AI spend.

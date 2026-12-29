@@ -1,0 +1,239 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "listNoticias",
+      "method": "GET",
+      "path": "/api/public/noticias",
+      "file": "src/routes/api/public/noticias.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "editoria": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "noticias": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "titulo": {
+                  "type": "string"
+                },
+                "resumo": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "imagem": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "publicadaEm": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "fonte": {
+                  "type": "string"
+                },
+                "editoria": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "titulo",
+                "resumo",
+                "imagem",
+                "publicadaEm",
+                "fonte",
+                "editoria"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "proximoOffset": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "noticias",
+          "proximoOffset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listPautas",
+      "method": "GET",
+      "path": "/api/public/pautas",
+      "file": "src/routes/api/public/pautas.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "de": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "ate": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          }
+        },
+        "required": [
+          "de",
+          "ate"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pautas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "titulo": {
+                  "type": "string"
+                },
+                "agenda": {
+                  "type": "string"
+                },
+                "local": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "diaInteiro": {
+                  "type": "boolean"
+                },
+                "inicio": {
+                  "type": "string"
+                },
+                "fim": {
+                  "type": "string"
+                },
+                "editoria": {
+                  "type": "string"
+                },
+                "contexto": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "titulo",
+                "agenda",
+                "local",
+                "diaInteiro",
+                "inicio",
+                "fim",
+                "editoria",
+                "contexto"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pautas",
+          "erro"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/integrations/supabase/cron-auth.ts": "sha256:18430aa4c7faff5b44c572a8a4dfa6482daa52acbea09f384b872f087e58e738",
+    "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
+    "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
+    "src/lib/calendar.server.ts": "sha256:c43a673274b38a8cee21b91227a9f7a07dbd6cfccbe2aed3e4e7478dcbcebbb7",
+    "src/lib/calendar.ts": "sha256:75322ca131f91f872a9326b2d49edc3392e205a2ff59f17fa52b51c20134f124",
+    "src/lib/instagram.server.ts": "sha256:aac3dd13638e3c99dfecc6510f43225356483811461b0728c896764e3fbbf319",
+    "src/lib/instagram.ts": "sha256:972ce60943ca29819da5696d704f59c71b1fe8352a63212d819ffcb35a132475",
+    "src/lib/love-agenda.server.ts": "sha256:d5eeb23a735a7a711b51d5b3c6293371632d7fbefd091eb82700e832a7d39523",
+    "src/lib/news-sync.server.ts": "sha256:1de17170f0eff9b8550930f3c4a2ad26a26033b3f7f3d4476bb8222d0d66e546",
+    "src/lib/rss.ts": "sha256:068b76141d0ebd428d7e35745d84f013d9c4795570fb17cce6c179237500181f",
+    "src/routes/api/public/cron/instagram.ts": "sha256:03a0413853b184eb59a1332571f0b9acfabccaddbbd9238db0b2c30fb31693fd",
+    "src/routes/api/public/cron/news.ts": "sha256:62ac69bfe46ee043c7faa8e2eff64fbcc613599b2e62c0d95b2d3ad8c086b951",
+    "src/routes/api/public/noticias.ts": "sha256:5c88c16932dca9d15c61fbcacb9dd8c60d3608df1f898898f401be8d35925da2",
+    "src/routes/api/public/pautas.ts": "sha256:180012d30936535c30f3f7da181fbc1b9c639d86d526ad6115256334a41be13d",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/start.ts": "sha256:f3679c32558fb8ae503ed1d14393d10d7b8f13124769fe6cd00a862a18414679"
+  }
+}

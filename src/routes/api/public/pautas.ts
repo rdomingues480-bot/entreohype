@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiGet, apiHandlers } from "@/lib/api-route";
+import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { classifyEditoria, insightText } from "@/lib/calendar";
 
 const Pauta = z.object({
@@ -26,7 +26,10 @@ export const Route = createFileRoute("/api/public/pautas")({
         name: "listPautas",
         input: z.object({ de: z.iso.datetime({ offset: true }), ate: z.iso.datetime({ offset: true }) }),
         output: z.object({ pautas: z.array(Pauta), erro: z.string().nullable() }),
-        handler: async ({ input, supabase }) => {
+        handler: async ({ input, supabase, userId }) => {
+          // The agenda is read with the owner's Google connection, not through row-level rules, so check the team here.
+          const { data: isTeam } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+          if (isTeam !== true) throw apiError(403, "Esta conta não faz parte da equipe.");
           const { listEvents } = await import("@/lib/calendar.server");
           const { sha256 } = await import("@/lib/love-agenda.server");
           let events;

@@ -21,7 +21,6 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,14 +39,9 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      } else {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
-        if (error) throw error;
-        if (!data.session) toast.success("Confira seu e-mail para confirmar a conta.");
-      }
+      // Sign-up is closed: only the team's existing accounts can enter.
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Não foi possível entrar.");
     } finally {
@@ -64,7 +58,7 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm space-y-6 text-center">
         <img src={logo.url} alt="Entre o Hype e a Crítica" className="mx-auto w-40 rounded-3xl shadow-lg" />
-        <h1 className="text-3xl text-primary">{mode === "in" ? "Bem-vindo de volta" : "Criar acesso"}</h1>
+        <h1 className="text-3xl text-primary">Bem-vindo de volta</h1>
         <button
           type="button"
           onClick={google}
@@ -78,12 +72,10 @@ function AuthPage() {
           <input type="email" required placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-ring" />
           <input type="password" required minLength={6} placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-xl border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-ring" />
           <button disabled={busy} className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground disabled:opacity-60">
-            {busy ? "Aguarde..." : mode === "in" ? "Entrar" : "Criar conta"}
+            {busy ? "Aguarde..." : "Entrar"}
           </button>
         </form>
-        <button onClick={() => setMode(mode === "in" ? "up" : "in")} className="text-sm text-muted-foreground underline">
-          {mode === "in" ? "Primeiro acesso? Criar conta" : "Já tenho conta"}
-        </button>
+<p className="text-sm text-muted-foreground">Acesso restrito à equipe do Entre o Hype e a Crítica.</p>
       </div>
     </div>
   );

@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireTeam } from "@/lib/team-auth";
 
 export const getInstagramStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .handler(async () => {
     const { getConnection } = await import("./instagram.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -20,7 +20,7 @@ export const getInstagramStatus = createServerFn({ method: "GET" })
   });
 
 export const connectInstagram = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((d: unknown) => z.object({ token: z.string().trim().min(20).max(2000) }).parse(d))
   .handler(async ({ data }) => {
     const { resolveConnection, friendlyGraphError } = await import("./instagram.server");
@@ -46,7 +46,7 @@ export const connectInstagram = createServerFn({ method: "POST" })
   });
 
 export const disconnectInstagram = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("instagram_connection").delete().eq("id", 1);
@@ -55,7 +55,7 @@ export const disconnectInstagram = createServerFn({ method: "POST" })
   });
 
 export const addCreator = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((d: unknown) =>
     z.object({ username: z.string().regex(/^[a-z0-9._]{1,30}$/), editoria: z.string().max(20).default("geral") }).parse(d),
   )
@@ -82,7 +82,7 @@ export const addCreator = createServerFn({ method: "POST" })
   });
 
 export const syncCreatorsNow = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .handler(async () => {
     const { syncCreators } = await import("./instagram.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -92,7 +92,7 @@ export const syncCreatorsNow = createServerFn({ method: "POST" })
   });
 
 export const getCreatorDashboard = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((d: unknown) => z.object({
     page: z.number().int().min(1).max(100000),
     cpage: z.number().int().min(1).max(100000),
@@ -113,7 +113,7 @@ export const getCreatorDashboard = createServerFn({ method: "GET" })
   });
 
 export const setCreatorActive = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("creators").update({ active: data.active }).eq("id", data.id);

@@ -29,6 +29,13 @@
       "when": 1796096820449,
       "tag": "0003_lock_event_insights_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798567780009,
+      "tag": "0004_restrict_panel_to_team",
+      "breakpoints": true
     }
   ]
 }

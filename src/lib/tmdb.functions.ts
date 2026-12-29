@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireTeam } from "@/lib/team-auth";
 
 function friendly(e: unknown) {
   const m = e instanceof Error ? e.message : String(e);
@@ -11,7 +11,7 @@ function friendly(e: unknown) {
 }
 
 export const searchPhotos = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((input: unknown) => z.object({ queries: z.array(z.string().trim().min(1).max(120)).min(1).max(6) }).parse(input))
   .handler(async ({ data }) => {
     const { searchMulti } = await import("./tmdb.server");
@@ -24,7 +24,7 @@ export const searchPhotos = createServerFn({ method: "POST" })
   });
 
 export const getPhotos = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((input: unknown) => z.object({ kind: z.enum(["movie", "tv", "person"]), id: z.number().int().positive() }).parse(input))
   .handler(async ({ data }) => {
     const { listImages } = await import("./tmdb.server");

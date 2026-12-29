@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireTeam } from "@/lib/team-auth";
 
 export const getCalendarEvents = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((input: unknown) =>
     z.object({ timeMin: z.string().datetime({ offset: true }), timeMax: z.string().datetime({ offset: true }) }).parse(input),
   )
@@ -19,7 +19,7 @@ export const getCalendarEvents = createServerFn({ method: "POST" })
 const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const createCalendarEvent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((input: unknown) =>
     z
       .object({

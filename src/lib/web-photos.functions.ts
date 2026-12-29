@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireTeam } from "@/lib/team-auth";
 
 export type WebPhoto = { url: string; thumb: string; title: string; credit: string | null };
 
@@ -25,7 +25,7 @@ async function commons(q: string): Promise<WebPhoto[]> {
 }
 
 export const searchWebPhotos = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireTeam])
   .inputValidator((input: unknown) => z.object({ queries: z.array(z.string().trim().min(1).max(120)).min(1).max(6) }).parse(input))
   .handler(async ({ data }) => {
     try {

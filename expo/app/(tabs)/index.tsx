@@ -73,7 +73,8 @@ export default function HojeScreen() {
   }, [pautas.data, pautas.loading, pautas.failed, noticias.data, noticias.loading, noticias.failed, hoje]);
 
   const total = pautas.data ? pautasDoDia(pautas.data.pautas, hoje).length : null;
-  const semana = agora.toLocaleDateString("pt-BR", { weekday: "long" });
+  const diaDaSemana = agora.toLocaleDateString("pt-BR", { weekday: "long" });
+  const semana = diaDaSemana.charAt(0).toUpperCase() + diaDaSemana.slice(1);
   const dia = agora.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
 
   return (
@@ -96,13 +97,13 @@ export default function HojeScreen() {
       ListHeaderComponent={
         <View className="px-margin">
           <Text className="font-brand text-[22px] leading-[30px] text-primary">Hoje no Hype</Text>
-          <Text accessibilityRole="header" className="font-display text-[44px] capitalize leading-[50px] text-foreground">
+          <Text accessibilityRole="header" className="font-display text-[44px] leading-[50px] text-foreground">
             {semana}
           </Text>
           <Text className="font-display text-[28px] leading-[34px] text-muted-foreground">{dia}</Text>
-          {total !== null ? (
+          {total ? (
             <Text className="mt-stack text-[15px] leading-[20px] text-muted-foreground">
-              {total === 0 ? "Nenhuma pauta marcada para hoje" : total === 1 ? "1 pauta na agenda" : `${total} pautas na agenda`}
+              {total === 1 ? "1 pauta na agenda" : `${total} pautas na agenda`}
             </Text>
           ) : null}
         </View>

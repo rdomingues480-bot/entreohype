@@ -21,6 +21,7 @@ import { Route as AuthenticatedNewsletterRouteImport } from './routes/_authentic
 import { Route as ApiPublicNoticiasRouteImport } from './routes/api/public/noticias'
 import { Route as ApiPublicPautasRouteImport } from './routes/api/public/pautas'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicCriadoresColetaRouteImport } from './routes/api/public/criadores/coleta'
 import { Route as ApiPublicCronInstagramRouteImport } from './routes/api/public/cron/instagram'
 import { Route as ApiPublicCronNewsRouteImport } from './routes/api/public/cron/news'
 
@@ -83,6 +84,12 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCriadoresColetaRoute =
+  ApiPublicCriadoresColetaRouteImport.update({
+    id: '/api/public/criadores/coleta',
+    path: '/api/public/criadores/coleta',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCronInstagramRoute = ApiPublicCronInstagramRouteImport.update({
   id: '/api/public/cron/instagram',
   path: '/api/public/cron/instagram',
@@ -106,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/api/public/noticias': typeof ApiPublicNoticiasRoute
   '/api/public/pautas': typeof ApiPublicPautasRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/criadores/coleta': typeof ApiPublicCriadoresColetaRoute
   '/api/public/cron/instagram': typeof ApiPublicCronInstagramRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
@@ -121,6 +129,7 @@ export interface FileRoutesByTo {
   '/api/public/noticias': typeof ApiPublicNoticiasRoute
   '/api/public/pautas': typeof ApiPublicPautasRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/criadores/coleta': typeof ApiPublicCriadoresColetaRoute
   '/api/public/cron/instagram': typeof ApiPublicCronInstagramRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
@@ -138,6 +147,7 @@ export interface FileRoutesById {
   '/api/public/noticias': typeof ApiPublicNoticiasRoute
   '/api/public/pautas': typeof ApiPublicPautasRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/criadores/coleta': typeof ApiPublicCriadoresColetaRoute
   '/api/public/cron/instagram': typeof ApiPublicCronInstagramRoute
   '/api/public/cron/news': typeof ApiPublicCronNewsRoute
 }
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/public/noticias'
     | '/api/public/pautas'
     | '/api/public/version'
+    | '/api/public/criadores/coleta'
     | '/api/public/cron/instagram'
     | '/api/public/cron/news'
   fileRoutesByTo: FileRoutesByTo
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/api/public/noticias'
     | '/api/public/pautas'
     | '/api/public/version'
+    | '/api/public/criadores/coleta'
     | '/api/public/cron/instagram'
     | '/api/public/cron/news'
   id:
@@ -186,6 +198,7 @@ export interface FileRouteTypes {
     | '/api/public/noticias'
     | '/api/public/pautas'
     | '/api/public/version'
+    | '/api/public/criadores/coleta'
     | '/api/public/cron/instagram'
     | '/api/public/cron/news'
   fileRoutesById: FileRoutesById
@@ -197,6 +210,7 @@ export interface RootRouteChildren {
   ApiPublicNoticiasRoute: typeof ApiPublicNoticiasRoute
   ApiPublicPautasRoute: typeof ApiPublicPautasRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicCriadoresColetaRoute: typeof ApiPublicCriadoresColetaRoute
   ApiPublicCronInstagramRoute: typeof ApiPublicCronInstagramRoute
   ApiPublicCronNewsRoute: typeof ApiPublicCronNewsRoute
 }
@@ -287,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/criadores/coleta': {
+      id: '/api/public/criadores/coleta'
+      path: '/api/public/criadores/coleta'
+      fullPath: '/api/public/criadores/coleta'
+      preLoaderRoute: typeof ApiPublicCriadoresColetaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/instagram': {
       id: '/api/public/cron/instagram'
       path: '/api/public/cron/instagram'
@@ -332,6 +353,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicNoticiasRoute: ApiPublicNoticiasRoute,
   ApiPublicPautasRoute: ApiPublicPautasRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicCriadoresColetaRoute: ApiPublicCriadoresColetaRoute,
   ApiPublicCronInstagramRoute: ApiPublicCronInstagramRoute,
   ApiPublicCronNewsRoute: ApiPublicCronNewsRoute,
 }
